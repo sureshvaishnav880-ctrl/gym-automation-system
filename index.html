@@ -151,6 +151,7 @@ tr:last-child td{border-bottom:0}
 .lossnum{font-size:clamp(34px,9vw,52px);font-weight:950;color:var(--red);letter-spacing:-.03em;line-height:1.05}
 input[type=range]{width:100%;min-height:44px;accent-color:var(--cyan)}
 .divider{height:1px;background:var(--line);margin:18px 0}
+.welcome-preview{display:block;width:100%;max-width:420px;height:auto;margin:14px auto;border-radius:18px;border:1px solid rgba(34,211,238,.45);box-shadow:var(--glow-soft);background:#020617}
 @media print{.bottomnav,.topbar .iconbtn,.no-print{display:none!important}body{background:#fff;padding:0}.card,.hero{border-color:#ccc;background:#fff;color:#111}}
 </style>
 </head>
@@ -459,6 +460,25 @@ input[type=range]{width:100%;min-height:44px;accent-color:var(--cyan)}
   </div>
 </div>
 
+<!-- Welcome photo preview sheet -->
+<div class="overlay" id="welcomePhotoOverlay" role="dialog" aria-modal="true" aria-labelledby="welcomePhotoTitle">
+  <div class="sheet">
+    <button class="iconbtn close" type="button" data-close="welcomePhotoOverlay" aria-label="Band karo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="welcomePhotoTitle">Welcome photo</h2>
+    <p class="muted small">Photo dekh lo — yehi member ko jayegi. WhatsApp dabane par photo ke saath welcome message bhi caption me jayega, jahan phone support kare.</p>
+    <img class="welcome-preview" id="welcomePreviewImg" alt="Welcome card photo preview">
+    <p class="small" id="welcomeShareNote" style="color:var(--amber);min-height:20px;margin-bottom:10px" role="status"></p>
+    <div class="row">
+      <button class="btn wa grow" type="button" id="welcomeShareBtn">WhatsApp par bhejo</button>
+      <button class="btn primary grow" type="button" id="welcomeDownloadBtn">Download</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <a class="btn grow" id="welcomeTextBtn" href="#" target="_blank" rel="noopener">Text message bhejo</a>
+      <button class="btn ghost grow" type="button" data-close="welcomePhotoOverlay">Band karo</button>
+    </div>
+  </div>
+</div>
+
 <!-- Confirm sheet -->
 <div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
   <div class="sheet" style="max-width:460px">
@@ -530,6 +550,7 @@ function memberCard(m,compact){
   h+='<a class="btn sm wa" target="_blank" rel="noopener" href="'+waLink(m.phone,remMsg)+'" aria-label="'+esc(m.name)+' ko WhatsApp karo">'+ICON_WA+'WhatsApp</a>';
   h+='<button class="btn sm primary" type="button" data-renew="'+m.id+'">Paid / Renew</button>';
   if(!compact){
+    h+='<button class="btn sm" type="button" data-welcome="'+m.id+'">Welcome photo bhejo</button>';
     h+='<button class="btn sm" type="button" data-edit="'+m.id+'">Edit</button>';
     h+='<button class="btn sm danger" type="button" data-del="'+m.id+'">Delete</button>';
   }
@@ -547,6 +568,198 @@ function reminderMsg(m,type){
 function welcomeMsg(m){
   return "Welcome to "+(state.settings.gym||"Gym")+", "+firstName(m.name)+" ji! Aapka "+planLabel(m)+" wala plan shuru ho gaya hai. Start: "+fmtDate(m.start)+", expiry: "+fmtDate(m.expiry)+". Fees: "+inr(m.fees)+(m.due?" (abhi baaki hai)":" (mil gayi, dhanyavaad)")+". Expiry se pehle hum WhatsApp par reminder bhej denge. Workout shuru karo!";
 }
+
+/* ---------- welcome photo card (1080x1350 canvas) ---------- */
+var currentWelcome=null;
+function rr(x,px,py,w,h,r){
+  r=Math.min(r,w/2,h/2);x.beginPath();
+  x.moveTo(px+r,py);x.lineTo(px+w-r,py);x.arcTo(px+w,py,px+w,py+r,r);
+  x.lineTo(px+w,py+h-r);x.arcTo(px+w,py+h,px+w-r,py+h,r);
+  x.lineTo(px+r,py+h);x.arcTo(px,py+h,px,py+h-r,r);
+  x.lineTo(px,py+r);x.arcTo(px,py,px+r,py,r);x.closePath();
+}
+function wrapLines(x,text,maxW){
+  var words=String(text).split(/\s+/),lines=[],line="";
+  words.forEach(function(w){
+    var test=line?line+" "+w:w;
+    if(x.measureText(test).width<=maxW||!line)line=test;
+    else{lines.push(line);line=w;}
+  });
+  if(line)lines.push(line);
+  return lines;
+}
+function fitFont(x,text,weight,startSize,maxW,minSize){
+  var size=startSize;
+  while(size>minSize){
+    x.font=weight+" "+size+"px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+    if(x.measureText(text).width<=maxW)break;
+    size-=4;
+  }
+  x.font=weight+" "+size+"px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+  return size;
+}
+function drawWelcomeCard(m){
+  var cv=document.createElement("canvas");cv.width=1080;cv.height=1350;
+  var x=cv.getContext("2d"),gym=state.settings.gym||"Gym";
+  var bg=x.createLinearGradient(0,0,1080,1350);
+  bg.addColorStop(0,"#0a2f5c");bg.addColorStop(.45,"#04122b");bg.addColorStop(1,"#020617");
+  x.fillStyle=bg;x.fillRect(0,0,1080,1350);
+  /* neon glow blobs */
+  [[930,90,340,"rgba(0,191,255,.34)"],[90,1240,360,"rgba(0,119,255,.28)"],[540,660,520,"rgba(34,211,238,.10)"]].forEach(function(g){
+    var rg=x.createRadialGradient(g[0],g[1],0,g[0],g[1],g[2]);
+    rg.addColorStop(0,g[3]);rg.addColorStop(1,"rgba(0,0,0,0)");
+    x.fillStyle=rg;x.fillRect(0,0,1080,1350);
+  });
+  /* border */
+  x.save();x.shadowColor="rgba(34,211,238,.8)";x.shadowBlur=26;
+  x.strokeStyle="rgba(34,211,238,.85)";x.lineWidth=4;rr(x,34,34,1012,1282,44);x.stroke();x.restore();
+
+  x.textAlign="center";x.textBaseline="alphabetic";
+  /* dumbbell icon */
+  var ig=x.createLinearGradient(470,70,610,210);ig.addColorStop(0,"#22d3ee");ig.addColorStop(1,"#0077ff");
+  x.save();x.shadowColor="rgba(0,191,255,.75)";x.shadowBlur=34;
+  x.fillStyle=ig;rr(x,480,64,120,120,30);x.fill();x.restore();
+  x.strokeStyle="#02131f";x.lineWidth=15;x.lineCap="round";
+  x.beginPath();
+  x.moveTo(508,96);x.lineTo(508,152);x.moveTo(572,96);x.lineTo(572,152);
+  x.moveTo(492,108);x.lineTo(492,140);x.moveTo(588,108);x.lineTo(588,140);
+  x.moveTo(508,124);x.lineTo(572,124);x.stroke();
+
+  /* gym name */
+  x.fillStyle="#f0f9ff";
+  var gymSize=fitFont(x,gym,"800",58,880,34);
+  x.fillText(gym,540,252);
+  x.fillStyle="#22d3ee";x.font="700 30px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+  x.fillText("Fees  •  Reminders  •  Hisaab",540,296);
+
+  /* headline */
+  var head="Welcome, "+m.name+" ji!";
+  x.fillStyle="#ffffff";x.save();x.shadowColor="rgba(34,211,238,.45)";x.shadowBlur=18;
+  var headSize=fitFont(x,head,"900",88,900,46);
+  var headLines=x.measureText(head).width<=900?[head]:wrapLines(x,head,900);
+  if(headLines.length>1){headSize=68;x.font="900 68px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";headLines=wrapLines(x,head,900);}
+  var hy=408;
+  headLines.slice(0,2).forEach(function(l){x.fillText(l,540,hy);hy+=headSize*1.12;});
+  x.restore();
+  var subY=hy+6;
+  x.fillStyle="#c9e4f8";x.font="600 40px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+  wrapLines(x,"Aapka "+planLabel(m)+" wala plan shuru ho gaya hai.",860).forEach(function(l){
+    x.fillText(l,540,subY);subY+=52;
+  });
+
+  /* details panel */
+  var panelY=Math.max(subY+30,595);
+  x.save();x.shadowColor="rgba(0,191,255,.28)";x.shadowBlur=24;
+  x.fillStyle="rgba(10,24,48,.92)";rr(x,110,panelY,860,430,36);x.fill();x.restore();
+  x.strokeStyle="rgba(34,211,238,.5)";x.lineWidth=2.5;rr(x,110,panelY,860,430,36);x.stroke();
+  var rows=[
+    ["Plan",planLabel(m)],
+    ["Start",fmtDate(m.start)],
+    ["Expiry",fmtDate(m.expiry)]
+  ];
+  var ry=panelY+76;
+  rows.forEach(function(r,i){
+    x.textAlign="left";x.fillStyle="#a9c6e2";
+    x.font="700 34px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+    x.fillText(r[0],170,ry);
+    x.textAlign="right";x.fillStyle="#f0f9ff";
+    fitFont(x,r[1],"800",44,470,30);
+    x.fillText(r[1],910,ry);
+    if(i<rows.length){
+      x.strokeStyle="rgba(29,61,99,.9)";x.lineWidth=2;
+      x.beginPath();x.moveTo(170,ry+26);x.lineTo(910,ry+26);x.stroke();
+    }
+    ry+=78;
+  });
+  /* fees row, big */
+  x.textAlign="left";x.fillStyle="#a9c6e2";
+  x.font="700 34px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+  x.fillText("Fees",170,ry+12);
+  x.textAlign="right";x.fillStyle="#22d3ee";
+  x.save();x.shadowColor="rgba(34,211,238,.65)";x.shadowBlur=20;
+  fitFont(x,inr(m.fees),"900",72,470,44);
+  x.fillText(inr(m.fees),910,ry+20);x.restore();
+  x.textAlign="center";x.fillStyle=m.due?"#ffa25e":"#2dd4bf";
+  x.font="700 32px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+  x.fillText(m.due?"Fees abhi baaki hai":"Fees mil gayi, dhanyavaad!",540,panelY+430-28);
+
+  /* footer note */
+  x.fillStyle="#d9efff";x.font="600 38px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+  var fy=panelY+430+64;
+  wrapLines(x,"Expiry se pehle hum WhatsApp par reminder bhej denge.",880).forEach(function(l){
+    x.fillText(l,540,fy);fy+=50;
+  });
+  x.fillStyle="#22d3ee";x.save();x.shadowColor="rgba(34,211,238,.6)";x.shadowBlur=16;
+  x.font="900 52px system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',sans-serif";
+  x.fillText("Workout shuru karo!",540,Math.min(fy+30,1278));x.restore();
+  return cv;
+}
+function welcomeFileName(m){
+  return "welcome-"+String(m.name||"member").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+".png";
+}
+function openWelcomePhoto(m){
+  if(!m)return;
+  var cv=drawWelcomeCard(m);
+  var dataUrl=cv.toDataURL("image/png");
+  $("welcomePreviewImg").src=dataUrl;
+  $("welcomePreviewImg").alt="Welcome card — "+m.name+", "+(state.settings.gym||"Gym");
+  $("welcomePhotoTitle").textContent="Welcome photo — "+firstName(m.name)+" ji";
+  $("welcomeShareNote").textContent="";
+  $("welcomeTextBtn").href=waLink(m.phone,welcomeMsg(m));
+  currentWelcome={member:m,canvas:cv,dataUrl:dataUrl,blob:null,file:null};
+  if(cv.toBlob){
+    cv.toBlob(function(blob){
+      if(blob&&currentWelcome&&currentWelcome.member===m){
+        currentWelcome.blob=blob;
+        try{currentWelcome.file=new File([blob],welcomeFileName(m),{type:"image/png"});}catch(e){currentWelcome.file=null;}
+      }
+    },"image/png");
+  }
+  openOv("welcomePhotoOverlay");
+}
+function downloadWelcome(){
+  if(!currentWelcome)return;
+  var a=document.createElement("a");
+  a.download=welcomeFileName(currentWelcome.member);
+  a.href=currentWelcome.dataUrl;a.click();
+}
+$("welcomeDownloadBtn").addEventListener("click",function(){
+  downloadWelcome();toast("Welcome photo download ho gayi");
+});
+$("welcomeShareBtn").addEventListener("click",function(){
+  if(!currentWelcome)return;
+  var m=currentWelcome.member,msg=welcomeMsg(m);
+  function fallback(){
+    downloadWelcome();
+    $("welcomeShareNote").textContent="Is phone par photo seedha share nahi ho payi, isliye photo download kar di hai — download hui photo WhatsApp par "+firstName(m.name)+" ji ko bhej do.";
+    toast("Photo download ho gayi — WhatsApp par bhej do");
+  }
+  function tryShare(file){
+    var data={files:[file],title:"Welcome — "+(state.settings.gym||"Gym"),text:msg};
+    if(navigator.share&&navigator.canShare&&navigator.canShare(data)){
+      navigator.share(data).then(function(){
+        $("welcomeShareNote").textContent="Photo bhej di gayi.";
+      }).catch(function(err){
+        if(err&&err.name==="AbortError")return;
+        /* caption ke saath share fail ho to sirf photo try karo */
+        var data2={files:[file],title:data.title};
+        if(navigator.canShare&&navigator.canShare(data2)){
+          navigator.share(data2).catch(function(e2){
+            if(e2&&e2.name==="AbortError")return;fallback();
+          });
+        }else fallback();
+      });
+    }else fallback();
+  }
+  if(currentWelcome.file){tryShare(currentWelcome.file);return;}
+  if(currentWelcome.canvas&&currentWelcome.canvas.toBlob){
+    currentWelcome.canvas.toBlob(function(blob){
+      if(!blob){fallback();return;}
+      var f=null;try{f=new File([blob],welcomeFileName(m),{type:"image/png"});}catch(e){}
+      if(f)tryShare(f);else fallback();
+    },"image/png");
+  }else fallback();
+});
 
 /* ---------- calculations ---------- */
 function calc(){
@@ -753,8 +966,10 @@ $("memberForm").addEventListener("submit",function(e){
     save();render();
     var wb=$("welcomeBox");wb.className="result show";
     wb.innerHTML="<b>"+esc(name)+" add ho gaya.</b> Expiry: "+fmtDate(m.expiry)+".<div class='row' style='margin-top:12px'>"+
-      "<a class='btn wa grow' target='_blank' rel='noopener' href='"+waLink(m.phone,welcomeMsg(m))+"'>"+ICON_WA+"Welcome WhatsApp bhejo</a>"+
+      "<button class='btn wa grow' type='button' id='welcomePhotoBtn'>"+ICON_WA+"Welcome photo bhejo</button>"+
+      "<a class='btn grow' target='_blank' rel='noopener' href='"+waLink(m.phone,welcomeMsg(m))+"'>"+ICON_WA+"Welcome text bhejo</a>"+
       "<button class='btn grow' type='button' id='welcomeDone'>Ho gaya, band karo</button></div>";
+    $("welcomePhotoBtn").addEventListener("click",function(){openWelcomePhoto(m)});
     $("welcomeDone").addEventListener("click",function(){closeOv("memberOverlay")});
     setTimeout(function(){wb.scrollIntoView({behavior:"smooth",block:"center"})},80);
     toast(name+" member list me add ho gaya");
@@ -788,7 +1003,8 @@ $("renewForm").addEventListener("submit",function(e){
 
 /* member actions (delegated) */
 document.addEventListener("click",function(e){
-  var r=e.target.closest("[data-renew]"),ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]"),sent=e.target.closest("[data-sent]");
+  var r=e.target.closest("[data-renew]"),ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]"),sent=e.target.closest("[data-sent]"),wel=e.target.closest("[data-welcome]");
+  if(wel){var m0=state.members.find(function(x){return x.id===wel.getAttribute("data-welcome")});if(m0)openWelcomePhoto(m0)}
   if(r){var m1=state.members.find(function(x){return x.id===r.getAttribute("data-renew")});if(m1)openRenew(m1)}
   if(ed){var m2=state.members.find(function(x){return x.id===ed.getAttribute("data-edit")});if(m2)openMemberForm(m2)}
   if(del){var m3=state.members.find(function(x){return x.id===del.getAttribute("data-del")});
