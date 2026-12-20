@@ -10,6 +10,7 @@
 <meta name="application-name" content="Gym Automation">
 <meta name="apple-mobile-web-app-title" content="Gym Automation">
 <meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Gym Automation System</title>
 <style>
 :root{
@@ -1029,5 +1030,6 @@ function boot(){
 boot();
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
 </body>
 </html>
