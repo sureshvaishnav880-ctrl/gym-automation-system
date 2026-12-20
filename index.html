@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Gym Automation System</title>
+<style>
+:root{
+  --bg:#020617; --bg2:#071224; --card:#0a1830; --card2:#0e2142;
+  --line:#1d3d63; --text:#f0f9ff; --muted:#a9c6e2; --faint:#7493b5;
+  --neon:#00bfff; --cyan:#22d3ee; --lime:#22d3ee; --lime-d:#0284c7;
+  --orange:#ff7a1a; --red:#ff5a4e;
+  --amber:#ffb02e; --green:#2dd4bf; --wa:#25d366;
+  --glow:0 0 16px rgba(0,191,255,.45); --glow-soft:0 0 12px rgba(0,191,255,.14);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#0a2f5c 0%,transparent 60%),radial-gradient(700px 420px at -10% 0%,#0b1e4b 0%,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;font-size:16px;line-height:1.45;padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px;border-radius:8px;box-shadow:var(--glow)}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 30px}
+h1{font-size:clamp(26px,6vw,40px);line-height:1.08;margin:0;letter-spacing:-.02em}
+h2{font-size:21px;margin:0 0 4px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0}
+.muted{color:var(--muted)} .small{font-size:13px} .tiny{font-size:12px;color:var(--faint)}
+.lime{color:var(--cyan);text-shadow:0 0 14px rgba(34,211,238,.45)} .orange{color:var(--orange)}
+.topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:6px 0 16px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),#0077ff);display:grid;place-items:center;color:#02131f;box-shadow:var(--glow)}
+.logo svg{width:28px;height:28px}
+.brand .gym{font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{font-size:12.5px;color:var(--muted)}
+.iconbtn{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--glow-soft);display:grid;place-items:center;color:var(--text)}
+.iconbtn svg{width:21px;height:21px}
+.hero{background:linear-gradient(135deg,#0a2a52,#071831 55%,#0a1e45);border:1px solid rgba(34,211,238,.38);box-shadow:var(--glow-soft),inset 0 0 40px rgba(0,119,255,.10);border-radius:24px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-50px;top:-50px;width:190px;height:190px;border:26px solid rgba(34,211,238,.14);border-radius:50%}
+.hero p{color:#c9e4f8;max-width:620px;margin-top:8px;position:relative;z-index:1}
+.hero h1{position:relative;z-index:1}
+.hero .tag{display:inline-block;background:rgba(34,211,238,.14);color:var(--cyan);border:1px solid rgba(34,211,238,.45);box-shadow:var(--glow-soft);padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;margin-bottom:12px;position:relative;z-index:1}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:16px}
+.stat{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--glow-soft)}
+.stat .num{font-size:27px;font-weight:850;letter-spacing:-.02em;line-height:1.1}
+.stat .lbl{font-size:13px;color:var(--muted);margin-top:2px}
+.stat.warn{border-color:#7a5514;box-shadow:0 0 12px rgba(255,176,46,.12)}.stat.warn .num{color:var(--amber)}
+.stat.bad{border-color:#7a3530;box-shadow:0 0 12px rgba(255,90,78,.12)}.stat.bad .num{color:var(--red)}
+.stat.good{border-color:rgba(34,211,238,.45)}.stat.good .num{color:var(--cyan);text-shadow:0 0 14px rgba(34,211,238,.4)}
+.card{background:linear-gradient(170deg,var(--card),#081426);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--glow-soft)}
+.card h2{display:flex;align-items:center;gap:9px}
+.card h2 svg{width:22px;height:22px;color:var(--cyan);flex:0 0 auto;filter:drop-shadow(0 0 6px rgba(34,211,238,.6))}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:11px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-weight:700;text-decoration:none;font-size:15px}
+.btn svg{width:19px;height:19px;flex:0 0 auto}
+.btn.primary{background:linear-gradient(135deg,var(--cyan),var(--neon));border-color:var(--cyan);color:#021826;box-shadow:var(--glow)}
+.btn.orangeb{background:var(--orange);border-color:var(--orange);color:#20100a}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#06280f;box-shadow:0 0 14px rgba(37,211,102,.35)}
+.btn.ghost{background:transparent}
+.btn.danger{background:transparent;border-color:#6b2d28;color:#ff8a80}
+.btn.sm{min-height:44px;padding:8px 13px;font-size:14px;border-radius:12px}
+.btn.block{width:100%}
+.btn:active{transform:translateY(1px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 1 auto}
+.grow{flex:1 1 180px}
+label{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin:0 0 6px}
+input[type=text],input[type=tel],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:13px;border:1px solid var(--line);background:#050f22;color:var(--text);font-size:16px}
+input[type=text]:focus,input[type=tel]:focus,input[type=number]:focus,input[type=date]:focus,input[type=password]:focus,select:focus,textarea:focus{border-color:var(--cyan);box-shadow:var(--glow-soft);outline:none}
+textarea{min-height:84px;resize:vertical}
+.field{margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1fr;gap:0 14px}
+@media(min-width:640px){.grid2{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:920px){.stats{grid-template-columns:repeat(6,1fr)}.stat .num{font-size:23px}}
+.cmdbox{display:flex;gap:10px;margin-top:12px}
+.cmdbox input{flex:1;font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.chip{min-height:40px;padding:7px 13px;border-radius:999px;border:1px dashed rgba(34,211,238,.5);background:rgba(34,211,238,.06);color:#bfe9fb;font-size:13.5px;font-weight:600}
+.result{margin-top:14px;border:1px solid rgba(34,211,238,.45);background:#07203c;box-shadow:var(--glow-soft);border-radius:14px;padding:14px;display:none}
+.result.show{display:block}
+.result.err{border-color:#7a3530;background:#2a1214}
+.member{display:flex;gap:13px;padding:15px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.member:last-child{border-bottom:0;padding-bottom:2px}
+.avatar{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:linear-gradient(135deg,#103a63,#0a2142);border:1px solid rgba(34,211,238,.45);display:grid;place-items:center;font-weight:850;color:var(--cyan);font-size:18px;box-shadow:var(--glow-soft)}
+.member .main{flex:1;min-width:0}
+.member .name{font-weight:800;font-size:16.5px}
+.member .meta{font-size:13.5px;color:var(--muted)}
+.badge{display:inline-block;padding:2.5px 9px;border-radius:999px;font-size:11.5px;font-weight:800;vertical-align:2px;margin-left:7px;white-space:nowrap}
+.badge.active{background:rgba(45,212,191,.14);color:var(--green);border:1px solid rgba(45,212,191,.5);box-shadow:0 0 10px rgba(45,212,191,.18)}
+.badge.near{background:rgba(255,176,46,.14);color:var(--amber);border:1px solid rgba(255,176,46,.5)}
+.badge.expired{background:rgba(255,90,78,.14);color:#ff8a80;border:1px solid rgba(255,90,78,.5)}
+.badge.due{background:rgba(255,122,26,.15);color:#ffa25e;border:1px solid rgba(255,122,26,.55)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0 4px}
+.fbtn{min-height:44px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--muted);font-weight:700;font-size:14px}
+.fbtn.on{background:linear-gradient(135deg,var(--cyan),var(--neon));color:#021826;border-color:var(--cyan);box-shadow:var(--glow)}
+.empty{text-align:center;padding:30px 14px;color:var(--muted)}
+.empty .big{font-size:17px;font-weight:800;color:var(--text);margin-bottom:5px}
+.view{display:none}.view.on{display:block}
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(3,10,26,.96);backdrop-filter:blur(10px);border-top:1px solid rgba(34,211,238,.35);box-shadow:0 -4px 24px rgba(0,191,255,.15);display:flex;padding:7px 6px calc(7px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.bottomnav button{flex:1;background:none;border:0;color:var(--muted);font-size:11px;font-weight:700;padding:7px 2px 5px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:54px;position:relative}
+.bottomnav button svg{width:22px;height:22px}
+.bottomnav button.on{color:var(--cyan);background:rgba(34,211,238,.13);box-shadow:inset 0 0 14px rgba(0,191,255,.18);text-shadow:0 0 10px rgba(34,211,238,.6)}
+.bottomnav .dot{position:absolute;top:5px;right:calc(50% - 19px);background:var(--orange);color:#fff;font-size:10.5px;font-weight:850;min-width:19px;height:19px;border-radius:999px;display:grid;place-items:center;padding:0 5px}
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.85);display:none;align-items:flex-end;justify-content:center;padding:0}
+.overlay.on{display:flex}
+.sheet{background:var(--bg2);border:1px solid rgba(34,211,238,.35);box-shadow:0 0 32px rgba(0,191,255,.18);border-bottom:0;border-radius:24px 24px 0 0;width:100%;max-width:640px;max-height:92dvh;overflow:auto;padding:22px 18px calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.overlay{align-items:center;padding:20px}.sheet{border-radius:24px;border-bottom:1px solid var(--line)}}
+.sheet .close{float:right}
+.lockwrap{position:fixed;inset:0;z-index:80;background:radial-gradient(700px 420px at 80% -10%,#0a2f5c 0%,transparent 60%),radial-gradient(600px 400px at -10% 100%,#0b1e4b 0%,transparent 55%),var(--bg);overflow:auto;display:none}
+.lockwrap.on{display:block}
+.lockbox{max-width:520px;margin:0 auto;padding:34px 18px calc(34px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.pindots{display:flex;gap:13px;justify-content:center;margin:22px 0}
+.pindots span{width:17px;height:17px;border-radius:50%;border:2px solid #2b5987}
+.pindots span.fill{background:var(--cyan);border-color:var(--cyan);box-shadow:var(--glow)}
+.pinpad{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;max-width:330px;margin:0 auto}
+.pinpad button{min-height:66px;border-radius:17px;border:1px solid var(--line);background:var(--card);box-shadow:var(--glow-soft);font-size:24px;font-weight:800;color:var(--text)}
+.pinpad button:active{background:var(--card2)}
+.toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;background:#0a2a52;border:1px solid rgba(34,211,238,.55);color:var(--text);padding:13px 19px;border-radius:15px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5),var(--glow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.note{border:1px dashed rgba(34,211,238,.45);border-radius:14px;padding:12px 14px;font-size:13.5px;color:#bfe0f5;background:rgba(34,211,238,.06);margin-top:14px}
+.remind{border:1px solid var(--line);border-radius:16px;padding:15px;margin-top:12px;background:var(--card2)}
+.remind .when{font-size:12px;font-weight:850;letter-spacing:.04em;text-transform:uppercase}
+.msgprev{background:#051a30;border:1px solid rgba(45,212,191,.35);border-radius:13px;padding:12px 14px;font-size:14px;white-space:pre-wrap;color:#d6f4ee;margin:11px 0}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+td,th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+td:last-child,th:last-child{text-align:right}
+tr:last-child td{border-bottom:0}
+.poster{background:#fff;color:#111;border-radius:22px;padding:26px 20px;text-align:center;max-width:420px;margin:0 auto}
+.poster .pgym{font-size:27px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.poster .psub{color:#444;font-weight:700;margin:7px 0 16px}
+.poster canvas{width:min(280px,78vw);height:auto;image-rendering:pixelated}
+.poster .plink{font-size:12px;color:#555;word-break:break-all;margin-top:13px}
+.feat{display:grid;grid-template-columns:1fr;gap:11px;margin-top:14px}
+@media(min-width:640px){.feat{grid-template-columns:1fr 1fr}}
+.feat .f{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:16px}
+.feat .n{width:34px;height:34px;border-radius:11px;background:rgba(34,211,238,.15);color:var(--cyan);box-shadow:var(--glow-soft);display:grid;place-items:center;font-weight:900;margin-bottom:9px}
+.pricegrid{display:grid;grid-template-columns:1fr;gap:11px;margin-top:14px}
+@media(min-width:640px){.pricegrid{grid-template-columns:repeat(3,1fr)}}
+.price{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center}
+.price .amt{font-size:30px;font-weight:900;color:var(--cyan);text-shadow:0 0 16px rgba(34,211,238,.45)}
+.price.hot{border-color:rgba(34,211,238,.6);box-shadow:var(--glow)} .price.hot .amt{color:var(--neon)}
+.bigline{font-size:clamp(20px,5vw,27px);font-weight:900;text-align:center;line-height:1.25;padding:8px 4px}
+.lossnum{font-size:clamp(34px,9vw,52px);font-weight:950;color:var(--red);letter-spacing:-.03em;line-height:1.05}
+input[type=range]{width:100%;min-height:44px;accent-color:var(--cyan)}
+.divider{height:1px;background:var(--line);margin:18px 0}
+@media print{.bottomnav,.topbar .iconbtn,.no-print{display:none!important}body{background:#fff;padding:0}.card,.hero{border-color:#ccc;background:#fff;color:#111}}
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP / LOCK ============ -->
+<div class="lockwrap" id="setupWrap">
+  <div class="lockbox">
+    <div class="brand" style="margin-bottom:20px">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></div>
+      <div><div class="gym">Gym Automation System</div><div class="sub">Fees, reminders aur hisaab — khud sambhalta hai</div></div>
+    </div>
+    <h1>Register band karo.<br><span class="lime">Fees khud yaad</span> dilayegi.</h1>
+    <p class="muted" style="margin:12px 0 22px">Pehli baar sirf 1 minute ka setup hai. Uske baad member add karo, expiry par WhatsApp reminder ek tap me bhejo, aur “paid Rahul” likh kar plan renew karo. Sab kuch isi phone me save hota hai — koi server nahi, koi monthly kharcha nahi.</p>
+    <form id="setupForm">
+      <div class="field"><label for="sGym">Gym ka naam *</label><input id="sGym" type="text" placeholder="Jaise: PowerFit Gym" autocomplete="organization" required></div>
+      <div class="field"><label for="sOwner">Owner ka WhatsApp number *</label><input id="sOwner" type="tel" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel" required></div>
+      <div class="field"><label for="sUpi">UPI ID (payment ke liye)</label><input id="sUpi" type="text" placeholder="Jaise: powerfit@okhdfcbank" autocomplete="off"><p class="tiny" style="margin-top:6px">Reminder message me ye UPI ID jayegi, member seedha pay kar dega.</p></div>
+      <div class="field"><label for="sPin">Dashboard PIN (4 digit) *</label><input id="sPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="new-password"><p class="tiny" style="margin-top:6px">App khulne par ye PIN lagega, taaki hisaab sirf aap dekho.</p></div>
+      <p class="small" id="setupErr" style="color:#ff8a80;min-height:20px;margin-bottom:8px" role="alert"></p>
+      <button class="btn primary block" type="submit">Setup karo, shuru karo</button>
+    </form>
+    <div class="divider"></div>
+    <button class="btn primary block" id="setupDemoBtn" type="button">Demo dekho — bina setup, sample members ke saath</button>
+    <p class="tiny" style="text-align:center;margin-top:12px">Demo me PIN 1234 hai. Demo data baad me ek tap me saaf ho jata hai.</p>
+  </div>
+</div>
+
+<div class="lockwrap" id="lockWrap">
+  <div class="lockbox" style="text-align:center">
+    <div class="logo" style="margin:26px auto 16px;width:64px;height:64px;border-radius:19px" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" style="width:34px;height:34px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+    <h1 id="lockGym" style="font-size:28px">Gym</h1>
+    <p class="muted" style="margin-top:7px">Dashboard kholne ke liye 4-digit PIN daalo</p>
+    <div class="pindots" id="pinDots" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <p class="small" id="lockErr" style="color:#ff8a80;min-height:20px" role="alert"></p>
+    <div class="pinpad" id="pinPad"></div>
+    <div style="margin-top:26px;display:grid;gap:10px;max-width:330px;margin-left:auto;margin-right:auto">
+      <button class="btn primary block" id="lockDemoBtn" type="button">Demo dekho (bina PIN)</button>
+      <button class="btn ghost block" id="pinResetBtn" type="button" style="color:var(--muted)">PIN bhool gaye? PIN reset karo</button>
+    </div>
+    <p class="tiny" style="margin-top:12px">PIN reset karne se sirf PIN hatega, members aur hisaab safe rahega. Naya PIN Settings se set kar lena.</p>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div class="wrap" id="appWrap" hidden>
+  <div class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></div>
+      <div style="min-width:0"><div class="gym" id="gymName">Gym</div><div class="sub" id="todayLine">—</div></div>
+    </div>
+    <button class="iconbtn" id="lockNowBtn" type="button" aria-label="App lock karo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></button>
+  </div>
+
+  <!-- HOME -->
+  <section class="view on" id="view-home">
+    <div class="hero">
+      <span class="tag">Fees • Reminders • Hisaab</span>
+      <h1 id="heroTitle">Aaj ka hisaab, ek nazar me.</h1>
+      <p id="heroSub">Kiski fees baaki hai, kiska plan khatam hone wala hai — sab yahi dikhega. Call karne ki tension khatam.</p>
+    </div>
+    <div class="stats" id="statGrid"></div>
+
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/></svg>Quick command</h2>
+      <p class="muted small">Cash mila? Bas likho <b>paid Rahul</b> — plan khud renew. Hisaab chahiye? Likho <b>report</b>.</p>
+      <form class="cmdbox" id="cmdForm">
+        <label class="tiny" for="cmdInput" style="position:absolute;left:-9999px">Quick command likho</label>
+        <input id="cmdInput" type="text" placeholder='paid Rahul 1500  ya  report' autocomplete="off">
+        <button class="btn primary" type="submit">Chalao</button>
+      </form>
+      <div class="chips">
+        <button class="chip" type="button" data-cmd="report">report</button>
+        <button class="chip" type="button" data-cmd="paid ">paid &lt;naam&gt;</button>
+        <button class="chip" type="button" data-cmd="paid Rahul 1500">paid Rahul 1500</button>
+      </div>
+      <div class="result" id="cmdResult" role="status"></div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Fees baaki / expiry nazdeek</h2>
+        <button class="btn sm primary" id="addMemberBtn1" type="button">+ Naya member</button>
+      </div>
+      <div id="dueList"></div>
+    </div>
+  </section>
+
+  <!-- MEMBERS -->
+  <section class="view" id="view-members">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><h2>Members</h2><p class="muted small" id="memberCountLine"></p></div>
+        <button class="btn primary" id="addMemberBtn2" type="button">+ Member add karo</button>
+      </div>
+      <div style="margin-top:15px">
+        <label for="searchInput">Naam ya number se dhundho</label>
+        <input id="searchInput" type="text" placeholder="Jaise: Rahul ya 98765" autocomplete="off">
+      </div>
+      <div class="filters" id="filterBar" role="group" aria-label="Member filter">
+        <button class="fbtn on" type="button" data-filter="all">Sab</button>
+        <button class="fbtn" type="button" data-filter="active">Active</button>
+        <button class="fbtn" type="button" data-filter="near">Expiry nazdeek (3 din)</button>
+        <button class="fbtn" type="button" data-filter="expired">Expired / Baaki</button>
+      </div>
+      <div id="memberList"></div>
+    </div>
+  </section>
+
+  <!-- REMINDERS -->
+  <section class="view" id="view-reminders">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Aaj ke reminders</h2>
+      <p class="muted small">Har member ko 3 reminders jaate hain — expiry se <b>3 din pehle</b>, <b>expiry ke din</b>, aur <b>3 din baad</b>. Message me fees, expiry date aur UPI payment details ready milti hain. Ek tap, WhatsApp khul jayega.</p>
+      <div id="reminderList"></div>
+      <div class="note"><b>Sach baat:</b> is free version me reminder ek tap se WhatsApp se jata hai. Poora auto — bina tap, khud-ba-khud — ke liye WhatsApp API aur server lagega, jo paid hai. Isliye yaha tap wala system hai, taaki kharcha zero rahe.</div>
+    </div>
+    <div class="card">
+      <h2>Aane wale 7 din me expiry</h2>
+      <p class="muted small">In members ka reminder jald aayega. Pehle se tayyar raho.</p>
+      <div id="upcomingList"></div>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section class="view" id="view-report">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Report — live hisaab</h2>
+      <p class="muted small">“report” command se bhi yehi khulta hai.</p>
+      <div id="reportBody" style="margin-top:12px"></div>
+      <div class="row" style="margin-top:16px">
+        <a class="btn wa grow" id="reportWaBtn" href="#" target="_blank" rel="noopener">Report WhatsApp par bhejo</a>
+        <button class="btn grow" id="reportCopyBtn" type="button">Report copy karo</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Last payments</h2>
+      <div id="paymentList"></div>
+    </div>
+  </section>
+
+  <!-- DEMO / PITCH -->
+  <section class="view" id="view-demo">
+    <div class="hero">
+      <span class="tag">Gym owner ko ye screen dikhao</span>
+      <h1>Har mahine kitna paisa<br><span class="orange">chup-chaap nikal</span> jata hai?</h1>
+      <p>Fees ka hisaab register me, kisne di kiski baaki — yaad nahi. Owner khud call karke fees maangta hai. Member renew bhool jata hai, aur paisa gaya.</p>
+    </div>
+
+    <div class="card">
+      <h2>Loss calculator</h2>
+      <p class="muted small">Owner ke gym ke number daalo, loss uske saamne rakho.</p>
+      <div class="grid2" style="margin-top:15px">
+        <div class="field"><label for="calcMembers">Total members: <span class="lime" id="calcMembersVal">100</span></label><input id="calcMembers" type="range" aria-label="Total members" min="20" max="500" step="10" value="100"></div>
+        <div class="field"><label for="calcFees">Monthly fees (₹): <span class="lime" id="calcFeesVal">1,500</span></label><input id="calcFees" type="range" aria-label="Monthly fees rupees me" min="500" max="5000" step="100" value="1500"></div>
+      </div>
+      <div class="field"><label for="calcPct">Har mahine renew bhoolne wale: <span class="lime" id="calcPctVal">15%</span></label><input id="calcPct" type="range" aria-label="Renew bhoolne wale percent" min="5" max="40" step="1" value="15"></div>
+      <p class="muted small" id="calcLine"></p>
+      <p class="lossnum" id="calcLoss">₹22,500</p>
+      <p class="muted">ka loss, <b>har mahine</b>. Saal ka <b id="calcYear" style="color:var(--red)">₹2,70,000</b>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Poora system, 6 cheezein</h2>
+      <div class="feat">
+        <div class="f"><div class="n">1</div><h3>QR form se entry</h3><p class="muted small">Counter par QR. Member 5 details bharta hai — naam, WhatsApp number, plan, start date, fees. Welcome WhatsApp turant.</p></div>
+        <div class="f"><div class="n">2</div><h3>3 reminders</h3><p class="muted small">Expiry se 3 din pehle, expiry ke din, 3 din baad. Payment details ke saath, taaki member turant pay kare. Zero phone calls.</p></div>
+        <div class="f"><div class="n">3</div><h3>Auto renew</h3><p class="muted small">Payment aate hi status Paid aur plan aage badh jata hai. Register me tick karna band.</p></div>
+        <div class="f"><div class="n">4</div><h3>Cash entry</h3><p class="muted small">Cash mila? Bas “paid Rahul” likho. Plan renew, hisaab record.</p></div>
+        <div class="f"><div class="n">5</div><h3>Report</h3><p class="muted small">“report” likho, live hisaab turant — aaj ka collection, mahine ka collection, total baaki.</p></div>
+        <div class="f"><div class="n">6</div><h3>PIN dashboard</h3><p class="muted small">PIN se safe dashboard. Fees baaki walon ko ek tap me call ya WhatsApp.</p></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary grow" id="demoLoadBtn" type="button">Demo data load karo</button>
+        <button class="btn grow" id="demoGoReminders" type="button">Reminders live dekho</button>
+      </div>
+      <p class="tiny" style="margin-top:10px">Demo data me members teeno reminder states me hain — 3 din pehle, expiry din, 3 din baad — taaki owner ko turant samajh aaye. Demo PIN: 1234.</p>
+    </div>
+
+    <div class="card">
+      <h2>Price</h2>
+      <div class="pricegrid">
+        <div class="price"><div class="muted small">Setup (ek baar)</div><div class="amt">₹3,000</div><div class="tiny">Purane members ka data setup me daal kar dete hain, owner ka kaam zero.</div></div>
+        <div class="price"><div class="muted small">Monthly</div><div class="amt">₹1,000</div><div class="tiny">System chalana, reminders, support — sab isme.</div></div>
+        <div class="price hot"><div class="muted small">Ek gym, pehla saal</div><div class="amt">₹15,000</div><div class="tiny">Setup + 12 mahine. Ek bhoola hua member wapas aaya to mahine ka kharcha nikla.</div></div>
+      </div>
+      <p class="bigline" style="margin-top:18px">“Ek member bhi wapas aaya,<br>toh <span class="lime">paisa vasool</span>.”</p>
+    </div>
+  </section>
+
+  <!-- MORE: QR + SETTINGS -->
+  <section class="view" id="view-more">
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z" stroke-linecap="round"/></svg>Counter QR poster</h2>
+      <p class="muted small" style="margin-bottom:16px">Ye poster counter par lagao. Member scan karega to owner ke WhatsApp par “join karna hai” ka message ready milega — ya agar neeche apna form link (Google Form) daala hai, to QR seedha form kholega.</p>
+      <div class="poster" id="posterCard">
+        <div class="pgym" id="posterGym">Gym</div>
+        <div class="psub">Scan karke join karo</div>
+        <canvas id="qrCanvas" width="560" height="560" aria-label="Join karne ka QR code"></canvas>
+        <p class="small" id="qrFallback" style="color:#b00020;font-weight:700" hidden>QR nahi ban paya — neeche wala link copy karke share karo.</p>
+        <div class="plink" id="posterLink"></div>
+      </div>
+      <div class="row" style="margin-top:16px">
+        <button class="btn primary grow" id="posterDownloadBtn" type="button">Poster PNG download</button>
+        <button class="btn grow" id="posterCopyBtn" type="button">Link copy karo</button>
+      </div>
+      <div class="note"><b>Ek limit samajh lo:</b> member form isi phone par khulta hai. Member apne phone se bhare to data usi ke phone me rahega, owner ke phone me nahi. Isliye counter par owner ke phone/tablet par hi form bharwao — ya apna Google Form link neeche daal do, phir member apne phone se bhar sakta hai.</div>
+    </div>
+
+    <div class="card">
+      <h2>Settings</h2>
+      <form id="settingsForm" style="margin-top:14px">
+        <div class="grid2">
+          <div class="field"><label for="setGym">Gym ka naam</label><input id="setGym" type="text" aria-label="Gym ka naam" required></div>
+          <div class="field"><label for="setOwner">Owner WhatsApp number</label><input id="setOwner" type="tel" aria-label="Owner WhatsApp number" inputmode="numeric" required></div>
+        </div>
+        <div class="field"><label for="setUpi">UPI ID (reminder payment ke liye)</label><input id="setUpi" type="text" placeholder="powerfit@okhdfcbank"></div>
+        <div class="field"><label for="setFormLink">Form link (optional — Google Form)</label><input id="setFormLink" type="text" placeholder="https://forms.gle/..." autocomplete="off"><p class="tiny" style="margin-top:6px">Daala to QR poster yehi form kholega. Khali rakha to QR WhatsApp join message kholega.</p></div>
+        <button class="btn primary block" type="submit">Settings save karo</button>
+      </form>
+      <div class="divider"></div>
+      <h3>PIN badlo</h3>
+      <form id="pinForm" class="cmdbox">
+        <label class="tiny" for="newPin" style="position:absolute;left:-9999px">Naya 4-digit PIN</label>
+        <input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="Naya 4-digit PIN" autocomplete="new-password">
+        <button class="btn" type="submit">PIN set karo</button>
+      </form>
+      <p class="tiny" style="margin-top:8px">PIN bhool jao to lock screen par “PIN reset karo” hai — data safe rehta hai, sirf PIN hatta hai.</p>
+    </div>
+
+    <div class="card">
+      <h2>Backup aur data</h2>
+      <p class="muted small">Data isi phone ke browser me save hota hai. Phone badlo ya browser data saaf ho to hisaab ja sakta hai — hafte me ek baar backup file download karke rakh lo.</p>
+      <div class="row" style="margin-top:14px">
+        <button class="btn grow" id="exportBtn" type="button">Backup download (JSON)</button>
+        <label class="btn grow" for="importFile" style="margin:0">Backup wapas lao<input id="importFile" type="file" accept=".json,application/json" hidden></label>
+      </div>
+      <div class="divider"></div>
+      <div class="row">
+        <button class="btn grow" id="demoLoadBtn2" type="button">Demo data load karo</button>
+        <button class="btn danger grow" id="clearBtn" type="button">Saara data saaf karo</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Bottom nav -->
+<nav class="bottomnav" id="bottomNav" hidden aria-label="Main">
+  <button type="button" data-view="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button type="button" data-view="members"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5a3.5 3.5 0 0 1 0 6.6M18.5 15.4c1.6.7 2.6 2.2 3 4.6"/></svg>Members</button>
+  <button type="button" data-view="reminders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Reminders<span class="dot" id="remindDot" hidden>0</span></button>
+  <button type="button" data-view="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Report</button>
+  <button type="button" data-view="demo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 3l1.9 4.6L19 9l-3.8 3.4L16.4 18 12 15.4 7.6 18l1.2-5.6L5 9l5.1-1.4z"/></svg>Demo</button>
+  <button type="button" data-view="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>QR + Setting</button>
+</nav>
+
+<!-- Member form sheet -->
+<div class="overlay" id="memberOverlay" role="dialog" aria-modal="true" aria-labelledby="memberFormTitle">
+  <div class="sheet">
+    <button class="iconbtn close" type="button" data-close="memberOverlay" aria-label="Band karo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="memberFormTitle">Naya member — QR form</h2>
+    <p class="muted small" style="margin-bottom:16px">Sirf 5 details. Save hote hi welcome WhatsApp ready milega.</p>
+    <form id="memberForm">
+      <input type="hidden" id="mId">
+      <div class="field"><label for="mName">1. Member ka naam *</label><input id="mName" type="text" placeholder="Jaise: Rahul Sharma" autocomplete="name" required></div>
+      <div class="field"><label for="mPhone">2. WhatsApp number *</label><input id="mPhone" type="tel" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel" required></div>
+      <div class="grid2">
+        <div class="field"><label for="mPlan">3. Plan *</label>
+          <select id="mPlan">
+            <option value="1">1 mahina</option><option value="3">3 mahine</option>
+            <option value="6">6 mahine</option><option value="12">12 mahine</option>
+            <option value="custom">Custom months…</option>
+          </select></div>
+        <div class="field" id="customMonthsWrap" hidden><label for="mCustomMonths">Kitne mahine?</label><input id="mCustomMonths" type="number" min="1" max="36" value="2"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="mStart">4. Start date *</label><input id="mStart" type="date" aria-label="Start date" required></div>
+        <div class="field"><label for="mFees">5. Fees (₹) *</label><input id="mFees" type="number" min="0" step="1" inputmode="numeric" placeholder="1500" required></div>
+      </div>
+      <div class="field"><label for="mExpiry">Expiry date (khud hisaab ho gaya, badal bhi sakte ho)</label><input id="mExpiry" type="date" aria-label="Expiry date" required></div>
+      <div class="field" id="feesPaidWrap"><label for="mFeesPaid">Fees mili?</label>
+        <select id="mFeesPaid"><option value="cash">Haan — Cash mili</option><option value="upi">Haan — UPI mili</option><option value="due">Abhi baaki hai</option></select></div>
+      <p class="small" id="memberErr" style="color:#ff8a80;min-height:20px;margin-bottom:8px" role="alert"></p>
+      <button class="btn primary block" type="submit" id="memberSaveBtn">Member save karo</button>
+    </form>
+    <div class="result" id="welcomeBox"></div>
+  </div>
+</div>
+
+<!-- Renew sheet -->
+<div class="overlay" id="renewOverlay" role="dialog" aria-modal="true" aria-labelledby="renewTitle">
+  <div class="sheet">
+    <button class="iconbtn close" type="button" data-close="renewOverlay" aria-label="Band karo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="renewTitle">Paid / Renew</h2>
+    <p class="muted small" id="renewSub" style="margin-bottom:16px"></p>
+    <form id="renewForm">
+      <input type="hidden" id="rId">
+      <div class="grid2">
+        <div class="field"><label for="rAmount">Amount (₹) *</label><input id="rAmount" type="number" min="0" step="1" inputmode="numeric" required></div>
+        <div class="field"><label for="rMode">Kaise mila?</label><select id="rMode"><option value="Cash">Cash</option><option value="UPI">UPI / Online</option></select></div>
+      </div>
+      <div class="field"><label for="rDate">Payment date</label><input id="rDate" type="date" aria-label="Payment date" required></div>
+      <p class="small muted" id="renewPreview" style="margin-bottom:14px"></p>
+      <button class="btn primary block" type="submit">Payment record karo, plan renew karo</button>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm sheet -->
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="sheet" style="max-width:460px">
+    <h2 id="confirmTitle">Pakka?</h2>
+    <p class="muted" id="confirmText" style="margin:8px 0 20px"></p>
+    <div class="row">
+      <button class="btn grow" type="button" data-close="confirmOverlay">Nahi, rehne do</button>
+      <button class="btn orangeb grow" type="button" id="confirmYes">Haan, karo</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* QR code generator — qrcode-generator by Kazuhiko Arase, MIT License.
+   Embedded inline so the poster works offline, no CDN, no paid service. */
+var qrcode=function(){function i(t,r){function a(t,r){g=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(l=4*u+17),e(0,0),e(l-7,0),e(0,l-7),i(),o(),v(t,r),7<=u&&h(t),null==n&&(n=w(u,f,c)),d(n,r)}var u=t,f=y[r],g=null,l=0,n=null,c=[],s={},e=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||l<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||l<=r+n||(g[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},o=function(){for(var t=8;t<l-8;t+=1)null==g[t][6]&&(g[t][6]=t%2==0);for(var r=8;r<l-8;r+=1)null==g[6][r]&&(g[6][r]=r%2==0)},i=function(){for(var t=B.getPatternPosition(u),r=0;r<t.length;r+=1)for(var e=0;e<t.length;e+=1){var n=t[r],o=t[e];if(null==g[n][o])for(var i=-2;i<=2;i+=1)for(var a=-2;a<=2;a+=1)g[n+i][o+a]=-2==i||2==i||-2==a||2==a||0==i&&0==a}},h=function(t){for(var r=B.getBCHTypeNumber(u),e=0;e<18;e+=1){var n=!t&&1==(r>>e&1);g[Math.floor(e/3)][e%3+l-8-3]=n}for(e=0;e<18;e+=1){n=!t&&1==(r>>e&1);g[e%3+l-8-3][Math.floor(e/3)]=n}},v=function(t,r){for(var e=f<<3|r,n=B.getBCHTypeInfo(e),o=0;o<15;o+=1){var i=!t&&1==(n>>o&1);o<6?g[o][8]=i:o<8?g[o+1][8]=i:g[l-15+o][8]=i}for(o=0;o<15;o+=1){i=!t&&1==(n>>o&1);o<8?g[8][l-o-1]=i:o<9?g[8][15-o-1+1]=i:g[8][15-o-1]=i}g[l-8][8]=!t},d=function(t,r){for(var e=-1,n=l-1,o=7,i=0,a=B.getMaskFunction(r),u=l-1;0<u;u-=2)for(6==u&&(u-=1);;){for(var f=0;f<2;f+=1)if(null==g[n][u-f]){var c=!1;i<t.length&&(c=1==(t[i]>>>o&1)),a(n,u-f)&&(c=!c),g[n][u-f]=c,-1==(o-=1)&&(i+=1,o=7)}if((n+=e)<0||l<=n){n-=e,e=-e;break}}},w=function(t,r,e){for(var n=b.getRSBlocks(t,r),o=M(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=C(i[u],l.getLength()-1).mod(l);a[u]=new Array(l.getLength()-1);for(g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=0<=s?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};s.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=x(t);break;case"Alphanumeric":e=m(t);break;case"Byte":e=L(t);break;case"Kanji":e=D(t);break;default:throw"mode:"+r}c.push(e),n=null},s.isDark=function(t,r){if(t<0||l<=t||r<0||l<=r)throw t+","+r;return g[t][r]},s.getModuleCount=function(){return l},s.make=function(){if(u<1){for(var t=1;t<40;t++){for(var r=b.getRSBlocks(t,f),e=M(),n=0;n<c.length;n++){var o=c[n];e.put(o.getMode(),4),e.put(o.getLength(),B.getLengthInBits(o.getMode(),t)),o.write(e)}var i=0;for(n=0;n<r.length;n++)i+=r[n].dataCount;if(e.getLengthInBits()<=8*i)break}u=t}a(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){a(!0,e);var n=B.getLostPoint(s);(0==e||n<t)&&(t=n,r=e)}return r}())},s.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<s.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<s.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=s.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},s.createSvgTag=function(t,r,e,n){var o={};"object"==typeof t&&(t=(o=t).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,f,c=s.getModuleCount()*t+2*r,g="";for(f="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",g+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',g+=o.scalable?"":' width="'+c+'px" height="'+c+'px"',g+=' viewBox="0 0 '+c+" "+c+'" ',g+=' preserveAspectRatio="xMinYMin meet"',g+=n.text||e.text?' role="img" aria-labelledby="'+p([n.id,e.id].join(" ").trim())+'"':"",g+=">",g+=n.text?'<title id="'+p(n.id)+'">'+p(n.text)+"</title>":"",g+=e.text?'<description id="'+p(e.id)+'">'+p(e.text)+"</description>":"",g+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',g+='<path d="',a=0;a<s.getModuleCount();a+=1)for(u=a*t+r,i=0;i<s.getModuleCount();i+=1)s.isDark(a,i)&&(g+="M"+(i*t+r)+","+u+f);return g+='" stroke="transparent" fill="black"/>',g+="</svg>"},s.createDataURL=function(o,t){o=o||2,t=void 0===t?4*o:t;var r=s.getModuleCount()*o+2*t,i=t,a=r-t;return I(r,r,function(t,r){if(i<=t&&t<a&&i<=r&&r<a){var e=Math.floor((t-i)/o),n=Math.floor((r-i)/o);return s.isDark(n,e)?0:1}return 1})},s.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=s.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=s.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=p(e),o+='"'),o+="/>"};var p=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return s.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*s.getModuleCount()+2*t,u=t,f=a-t,c={"██":"█","█ ":"▀"," █":"▄","  ":" "},g={"██":"▀","█ ":"▀"," █":" ","  ":" "},l="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<f&&u<=r&&r<f&&s.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<f&&u<=r+1&&r+1<f&&s.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",l+=t<1&&f<=r+1?g[i]:c[i];l+="\n"}return a%2&&0<t?l.substring(0,l.length-a-1)+Array(1+a).join("▀"):l.substring(0,l.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=s.getModuleCount()*t+2*r,u=r,f=a-r,c=Array(t+1).join("██"),g=Array(t+1).join("  "),l="",h="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),h="",n=0;n<a;n+=1)i=1,u<=n&&n<f&&u<=e&&e<f&&s.isDark(o,Math.floor((n-u)/t))&&(i=0),h+=i?c:g;for(o=0;o<t;o+=1)l+=h+"\n"}return l.substring(0,l.length-1)},s.renderTo2dContext=function(t,r){r=r||2;for(var e=s.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=s.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},s}i.stringToBytes=(i.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,i.createStringToBytes=function(u,f){var i=function(){function t(){var t=r.read();if(-1==t)throw"eof";return t}for(var r=S(u),e=0,n={};;){var o=r.read();if(-1==o)break;var i=t(),a=t()<<8|t();n[String.fromCharCode(o<<8|i)]=a,e+=1}if(e!=f)throw e+" != "+f;return n}(),a="?".charCodeAt(0);return function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);if(n<128)r.push(n);else{var o=i[t.charAt(e)];"number"==typeof o?(255&o)==o?r.push(o):(r.push(o>>>8),r.push(255&o)):r.push(a)}}return r}};var r,t,a=1,u=2,o=4,f=8,y={L:1,M:0,Q:3,H:2},e=0,n=1,c=2,g=3,l=4,h=5,s=6,v=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],(t={}).getBCHTypeInfo=function(t){for(var r=t<<10;0<=d(r)-d(1335);)r^=1335<<d(r)-d(1335);return 21522^(t<<10|r)},t.getBCHTypeNumber=function(t){for(var r=t<<12;0<=d(r)-d(7973);)r^=7973<<d(r)-d(7973);return t<<12|r},t.getPatternPosition=function(t){return r[t-1]},t.getMaskFunction=function(t){switch(t){case e:return function(t,r){return(t+r)%2==0};case n:return function(t,r){return t%2==0};case c:return function(t,r){return r%3==0};case g:return function(t,r){return(t+r)%3==0};case l:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case h:return function(t,r){return t*r%2+t*r%3==0};case s:return function(t,r){return(t*r%2+t*r%3)%2==0};case v:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},t.getErrorCorrectPolynomial=function(t){for(var r=C([1],0),e=0;e<t;e+=1)r=r.multiply(C([1,w.gexp(e)],0));return r},t.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case o:case f:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case o:return 16;case f:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case o:return 16;case f:return 12;default:throw"mode:"+t}}},t.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);5<i&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},t);function d(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r}var w=function(){for(var r=new Array(256),e=new Array(256),t=0;t<8;t+=1)r[t]=1<<t;for(t=8;t<256;t+=1)r[t]=r[t-4]^r[t-5]^r[t-6]^r[t-8];for(t=0;t<255;t+=1)e[r[t]]=t;var n={glog:function(t){if(t<1)throw"glog("+t+")";return e[t]},gexp:function(t){for(;t<0;)t+=255;for(;256<=t;)t-=255;return r[t]}};return n}();function C(n,o){if(void 0===n.length)throw n.length+"/"+o;var r=function(){for(var t=0;t<n.length&&0==n[t];)t+=1;for(var r=new Array(n.length-t+o),e=0;e<n.length-t;e+=1)r[e]=n[e+t];return r}(),i={getAt:function(t){return r[t]},getLength:function(){return r.length},multiply:function(t){for(var r=new Array(i.getLength()+t.getLength()-1),e=0;e<i.getLength();e+=1)for(var n=0;n<t.getLength();n+=1)r[e+n]^=w.gexp(w.glog(i.getAt(e))+w.glog(t.getAt(n)));return C(r,0)},mod:function(t){if(i.getLength()-t.getLength()<0)return i;for(var r=w.glog(i.getAt(0))-w.glog(t.getAt(0)),e=new Array(i.getLength()),n=0;n<i.getLength();n+=1)e[n]=i.getAt(n);for(n=0;n<t.getLength();n+=1)e[n]^=w.gexp(w.glog(t.getAt(n))+r);return C(e,0).mod(t)}};return i}function p(){var e=[],o={writeByte:function(t){e.push(255&t)},writeShort:function(t){o.writeByte(t),o.writeByte(t>>>8)},writeBytes:function(t,r,e){r=r||0,e=e||t.length;for(var n=0;n<e;n+=1)o.writeByte(t[n+r])},writeString:function(t){for(var r=0;r<t.length;r+=1)o.writeByte(t.charCodeAt(r))},toByteArray:function(){return e},toString:function(){var t="";t+="[";for(var r=0;r<e.length;r+=1)0<r&&(t+=","),t+=e[r];return t+="]"}};return o}var k,A,b=(k=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],(A={}).getRSBlocks=function(t,r){var e=function(t,r){switch(r){case y.L:return k[4*(t-1)+0];case y.M:return k[4*(t-1)+1];case y.Q:return k[4*(t-1)+2];case y.H:return k[4*(t-1)+3];default:return}}(t,r);if(void 0===e)throw"bad rs block @ typeNumber:"+t+"/errorCorrectionLevel:"+r;for(var n,o,i=e.length/3,a=[],u=0;u<i;u+=1)for(var f=e[3*u+0],c=e[3*u+1],g=e[3*u+2],l=0;l<f;l+=1)a.push((n=g,o=void 0,(o={}).totalCount=c,o.dataCount=n,o));return a},A),M=function(){var e=[],n=0,o={getBuffer:function(){return e},getAt:function(t){var r=Math.floor(t/8);return 1==(e[r]>>>7-t%8&1)},put:function(t,r){for(var e=0;e<r;e+=1)o.putBit(1==(t>>>r-e-1&1))},getLengthInBits:function(){return n},putBit:function(t){var r=Math.floor(n/8);e.length<=r&&e.push(0),t&&(e[r]|=128>>>n%8),n+=1}};return o},x=function(t){var r=a,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+2<r.length;)t.put(o(r.substring(e,e+3)),10),e+=3;e<r.length&&(r.length-e==1?t.put(o(r.substring(e,e+1)),4):r.length-e==2&&t.put(o(r.substring(e,e+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return e},m=function(t){var r=u,n=t,e={getMode:function(){return r},getLength:function(t){return n.length},write:function(t){for(var r=n,e=0;e+1<r.length;)t.put(45*o(r.charAt(e))+o(r.charAt(e+1)),11),e+=2;e<r.length&&t.put(o(r.charAt(e)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return e},L=function(t){var r=o,e=i.stringToBytes(t),n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=0;r<e.length;r+=1)t.put(e[r],8)}};return n},D=function(t){var r=f,e=i.stringToBytesFuncs.SJIS;if(!e)throw"sjis not supported.";!function(){var t=e("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=e(t),n={getMode:function(){return r},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return n},S=function(t){var e=t,n=0,o=0,i=0,r={read:function(){for(;i<8;){if(n>=e.length){if(0==i)return-1;throw"unexpected end of file./"+i}var t=e.charAt(n);if(n+=1,"="==t)return i=0,-1;t.match(/^\s$/)||(o=o<<6|a(t.charCodeAt(0)),i+=6)}var r=o>>>i-8&255;return i-=8,r}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return r},I=function(t,r,e){for(var n=function(t,r){var n=t,o=r,l=new Array(t*r),e={setPixel:function(t,r,e){l[r*n+t]=e},write:function(t){t.writeString("GIF87a"),t.writeShort(n),t.writeShort(o),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(n),t.writeShort(o),t.writeByte(0);var r=i(2);t.writeByte(2);for(var e=0;255<r.length-e;)t.writeByte(255),t.writeBytes(r,e,255),e+=255;t.writeByte(r.length-e),t.writeBytes(r,e,r.length-e),t.writeByte(0),t.writeString(";")}},i=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,o=h(),i=0;i<r;i+=1)o.add(String.fromCharCode(i));o.add(String.fromCharCode(r)),o.add(String.fromCharCode(e));var a=p(),u=function(t){var e=t,n=0,o=0,r={write:function(t,r){if(t>>>r!=0)throw"length over";for(;8<=n+r;)e.writeByte(255&(t<<n|o)),r-=8-n,t>>>=8-n,n=o=0;o|=t<<n,n+=r},flush:function(){0<n&&e.writeByte(o)}};return r}(a);u.write(r,n);var f=0,c=String.fromCharCode(l[f]);for(f+=1;f<l.length;){var g=String.fromCharCode(l[f]);f+=1,o.contains(c+g)?c+=g:(u.write(o.indexOf(c),n),o.size()<4095&&(o.size()==1<<n&&(n+=1),o.add(c+g)),c=g)}return u.write(o.indexOf(c),n),u.write(e,n),u.flush(),a.toByteArray()},h=function(){var r={},e=0,n={add:function(t){if(n.contains(t))throw"dup key:"+t;r[t]=e,e+=1},size:function(){return e},indexOf:function(t){return r[t]},contains:function(t){return void 0!==r[t]}};return n};return e}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=p();n.write(a);for(var u=function(){function e(t){a+=String.fromCharCode(r(63&t))}var n=0,o=0,i=0,a="",t={},r=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return t.writeByte=function(t){for(n=n<<8|255&t,o+=8,i+=1;6<=o;)e(n>>>o-6),o-=6},t.flush=function(){if(0<o&&(e(n<<6-o),o=n=0),i%3!=0)for(var t=3-i%3,r=0;r<t;r+=1)a+="="},t.toString=function(){return a},t}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return i}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||57344<=n?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+(function(){
+"use strict";
+var KEY="gymAutomationV1";
+var state={settings:{gym:"",owner:"",upi:"",pin:"",formLink:""},members:[],payments:[],remindersSent:{}};
+var unlocked=false, currentView="home", filter="all", pinEntry="", confirmCb=null;
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function load(){try{var raw=localStorage.getItem(KEY);if(raw){var d=JSON.parse(raw);if(d&&d.settings){state=d;state.members=state.members||[];state.payments=state.payments||[];state.remindersSent=state.remindersSent||{}}}}catch(e){}}
+function inr(n){return "₹"+Number(n||0).toLocaleString("en-IN")}
+var MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var DAYS=["Ravivaar","Somvaar","Mangalvaar","Budhvaar","Guruvaar","Shukravaar","Shanivaar"];
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayIso(){return iso(new Date())}
+function parseIso(s){var p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function fmtDate(s){if(!s)return"—";var d=parseIso(s);return d.getDate()+"-"+MONTHS[d.getMonth()]+"-"+d.getFullYear()}
+function addDays(s,n){var d=parseIso(s);d.setDate(d.getDate()+n);return iso(d)}
+function addMonths(s,n){var d=parseIso(s);var day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)}
+function diffDays(s){var a=parseIso(s),b=parseIso(todayIso());return Math.round((a-b)/86400000)}
+function cleanPhone(v){var d=String(v||"").replace(/\D/g,"");if(d.length===12&&d.indexOf("91")===0)d=d.slice(2);if(d.length===11&&d.charAt(0)==="0")d=d.slice(1);return d}
+function validPhone(v){return /^[6-9]\d{9}$/.test(cleanPhone(v))}
+function waLink(phone,msg){return "https://wa.me/91"+cleanPhone(phone)+"?text="+encodeURIComponent(msg)}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},3200)}
+function statusOf(m){var d=diffDays(m.expiry);if(d<0)return"expired";if(d<=3)return"near";return"active"}
+function statusBadge(m){var s=statusOf(m),d=diffDays(m.expiry),h="";
+  if(s==="expired")h='<span class="badge expired">Expired '+Math.abs(d)+' din pehle</span>';
+  else if(s==="near")h='<span class="badge near">'+(d===0?"Aaj expiry!":d+" din me expiry")+'</span>';
+  else h='<span class="badge active">Active</span>';
+  if(m.due)h+='<span class="badge due">Fees baaki</span>';
+  return h}
+function planLabel(m){return m.planMonths===1?"1 mahina":m.planMonths+" mahine"}
+function upiText(amount){var u=state.settings.upi;if(!u)return"";return "\nUPI se pay karo: "+u+"\nPayment link: upi://pay?pa="+u+"&am="+amount+"&cu=INR"}
+function firstName(n){return String(n).trim().split(/\s+/)[0]}
+
+var ICON_PHONE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>';
+var ICON_WA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M8.5 10.5c.5 2.5 2.5 4.5 5 5l1.5-1.5 2.5 1c-.3 1.7-1.7 2.5-3.5 2.2C9.6 16.4 7.6 14.4 6.8 10c-.3-1.8.5-3.2 2.2-3.5l1 2.5z" fill="currentColor" stroke="none"/></svg>';
+
+function memberCard(m,compact){
+  var d=diffDays(m.expiry);
+  var expLine=d<0?"Expiry thi: "+fmtDate(m.expiry):"Expiry: "+fmtDate(m.expiry);
+  var remMsg=reminderMsg(m, d===3?"before":d===0?"today":d===-3?"after":"general");
+  var h='<div class="member"><div class="avatar" aria-hidden="true">'+esc(firstName(m.name).charAt(0).toUpperCase())+'</div><div class="main">';
+  h+='<div class="name">'+esc(m.name)+statusBadge(m)+'</div>';
+  h+='<div class="meta">'+esc(m.phone)+' • '+planLabel(m)+' • '+inr(m.fees)+'<br>'+expLine+'</div>';
+  h+='<div class="actions">';
+  h+='<a class="btn sm" href="tel:+91'+esc(m.phone)+'" aria-label="'+esc(m.name)+' ko call karo">'+ICON_PHONE+'Call</a>';
+  h+='<a class="btn sm wa" target="_blank" rel="noopener" href="'+waLink(m.phone,remMsg)+'" aria-label="'+esc(m.name)+' ko WhatsApp karo">'+ICON_WA+'WhatsApp</a>';
+  h+='<button class="btn sm primary" type="button" data-renew="'+m.id+'">Paid / Renew</button>';
+  if(!compact){
+    h+='<button class="btn sm" type="button" data-edit="'+m.id+'">Edit</button>';
+    h+='<button class="btn sm danger" type="button" data-del="'+m.id+'">Delete</button>';
+  }
+  h+='</div></div></div>';
+  return h;
+}
+
+function reminderMsg(m,type){
+  var gym=state.settings.gym||"Gym", name=firstName(m.name);
+  if(type==="before")return "Namaste "+name+" ji, "+gym+" se reminder hai. Aapka plan "+fmtDate(m.expiry)+" ko khatam ho raha hai (3 din baaki). Fees "+inr(m.fees)+" hai."+upiText(m.fees)+"\nTime par renew kar lo, workout bina ruke chalega.";
+  if(type==="today")return "Namaste "+name+" ji, "+gym+" se reminder hai. Aaj ("+fmtDate(m.expiry)+") aapke plan ki expiry hai. Fees "+inr(m.fees)+" hai."+upiText(m.fees)+"\nAaj hi renew kar lo, kal se entry ruk sakti hai.";
+  if(type==="after")return "Namaste "+name+" ji, "+gym+" se reminder hai. Aapka plan "+fmtDate(m.expiry)+" ko khatam ho gaya tha, 3 din ho gaye. Fees "+inr(m.fees)+" baaki hai."+upiText(m.fees)+"\nRenew karke wapas workout shuru karo, hum wait kar rahe hain.";
+  return "Namaste "+name+" ji, "+gym+" se message hai. Aapke plan ki expiry "+fmtDate(m.expiry)+" hai, fees "+inr(m.fees)+" hai."+upiText(m.fees);
+}
+function welcomeMsg(m){
+  return "Welcome to "+(state.settings.gym||"Gym")+", "+firstName(m.name)+" ji! Aapka "+planLabel(m)+" wala plan shuru ho gaya hai. Start: "+fmtDate(m.start)+", expiry: "+fmtDate(m.expiry)+". Fees: "+inr(m.fees)+(m.due?" (abhi baaki hai)":" (mil gayi, dhanyavaad)")+". Expiry se pehle hum WhatsApp par reminder bhej denge. Workout shuru karo!";
+}
+
+/* ---------- calculations ---------- */
+function calc(){
+  var t=todayIso(), month=t.slice(0,7);
+  var active=0,near=0,expired=0,baaki=0;
+  state.members.forEach(function(m){var s=statusOf(m);
+    if(s==="active")active++;else if(s==="near")near++;else expired++;
+    if(s==="expired"||m.due)baaki+=Number(m.fees)||0;});
+  var todayColl=0,monthColl=0;
+  state.payments.forEach(function(p){if(p.date===t)todayColl+=+p.amount||0;if(String(p.date).slice(0,7)===month)monthColl+=+p.amount||0;});
+  return{total:state.members.length,active:active,near:near,expired:expired,baaki:baaki,todayColl:todayColl,monthColl:monthColl};
+}
+function todaysReminders(){
+  var out=[];
+  state.members.forEach(function(m){var d=diffDays(m.expiry);
+    if(d===3)out.push({m:m,type:"before",label:"3 din pehle wala reminder",color:"var(--amber)"});
+    else if(d===0)out.push({m:m,type:"today",label:"Expiry ke din wala reminder",color:"var(--orange)"});
+    else if(d===-3)out.push({m:m,type:"after",label:"3 din baad wala reminder",color:"var(--red)"});});
+  return out;
+}
+function reportText(){
+  var c=calc();
+  var lines=["*"+(state.settings.gym||"Gym")+" — Report*","Date: "+fmtDate(todayIso()),"",
+    "Aaj ka collection: "+inr(c.todayColl),
+    "Is mahine ka collection: "+inr(c.monthColl),
+    "Total baaki fees: "+inr(c.baaki),"",
+    "Total members: "+c.total,
+    "Active: "+c.active+" | Expiry nazdeek (3 din): "+c.near+" | Expired: "+c.expired];
+  var plans={};state.members.forEach(function(m){plans[m.planMonths]=(plans[m.planMonths]||0)+1});
+  var pk=Object.keys(plans).sort(function(a,b){return a-b});
+  if(pk.length){lines.push("");lines.push("Plan-wise members:");pk.forEach(function(k){lines.push("- "+(k==="1"?"1 mahina":k+" mahine")+": "+plans[k])})}
+  return lines.join("\n");
+}
+
+/* ---------- render ---------- */
+function render(){
+  var s=state.settings,c=calc();
+  $("gymName").textContent=s.gym||"Gym";
+  var now=new Date();
+  $("todayLine").textContent=DAYS[now.getDay()]+", "+fmtDate(todayIso());
+  $("heroTitle").textContent=c.expired>0?c.expired+" member ki fees baaki hai.":(c.near>0?c.near+" member ka plan khatam hone wala hai.":"Sab set hai. Fees time par aa rahi hai.");
+  $("heroSub").textContent="Is mahine collection "+inr(c.monthColl)+" • Baaki "+inr(c.baaki)+" • Aaj "+todaysReminders().length+" reminder bhejne hain.";
+  var stats=[
+    {n:c.total,l:"Total members",cls:""},
+    {n:c.active,l:"Active members",cls:"good"},
+    {n:c.near,l:"Expiry 3 din me",cls:c.near?"warn":""},
+    {n:c.expired,l:"Expired / baaki",cls:c.expired?"bad":""},
+    {n:inr(c.monthColl),l:"Is mahine collection",cls:"good"},
+    {n:inr(c.baaki),l:"Baaki fees",cls:c.baaki?"bad":""}
+  ];
+  $("statGrid").innerHTML=stats.map(function(x){return '<div class="stat '+x.cls+'"><div class="num">'+esc(x.n)+'</div><div class="lbl">'+esc(x.l)+'</div></div>'}).join("");
+
+  var due=state.members.filter(function(m){return statusOf(m)!=="active"||m.due})
+    .sort(function(a,b){return a.expiry<b.expiry?-1:1});
+  $("dueList").innerHTML=due.length?due.map(function(m){return memberCard(m,true)}).join("")
+    :'<div class="empty"><div class="big">Koi fees baaki nahi</div>Sab members active hain. Naya member add karke shuru karo.</div>';
+
+  renderMembers();renderReminders();renderReport();renderPoster();
+  var pending=todaysReminders().filter(function(r){return !state.remindersSent[r.m.id+"|"+r.type+"|"+r.m.expiry]}).length;
+  var dot=$("remindDot");dot.hidden=pending===0;dot.textContent=pending;
+  $("setGym").value=s.gym||"";$("setOwner").value=s.owner||"";$("setUpi").value=s.upi||"";$("setFormLink").value=s.formLink||"";
+}
+function renderMembers(){
+  var q=($("searchInput").value||"").trim().toLowerCase();
+  var list=state.members.filter(function(m){
+    if(filter==="active"&&statusOf(m)!=="active")return false;
+    if(filter==="near"&&statusOf(m)!=="near")return false;
+    if(filter==="expired"&&!(statusOf(m)==="expired"||m.due))return false;
+    if(q&&m.name.toLowerCase().indexOf(q)<0&&m.phone.indexOf(q.replace(/\D/g,"")||q)<0)return false;
+    return true;
+  }).sort(function(a,b){return a.expiry<b.expiry?-1:1});
+  $("memberCountLine").textContent=state.members.length+" members • expiry ke hisaab se lage hue hain, sabse pehle khatam hone wala upar";
+  $("memberList").innerHTML=list.length?list.map(function(m){return memberCard(m,false)}).join("")
+    :'<div class="empty"><div class="big">Yaha koi member nahi</div>'+(state.members.length?"Search ya filter badal kar dekho.":"Pehla member add karo — sirf 5 details lagti hain.")+'</div>';
+}
+function renderReminders(){
+  var rems=todaysReminders();
+  $("reminderList").innerHTML=rems.length?rems.map(function(r){
+    var key=r.m.id+"|"+r.type+"|"+r.m.expiry, sent=state.remindersSent[key];
+    var msg=reminderMsg(r.m,r.type);
+    return '<div class="remind"><div class="when" style="color:'+r.color+'">'+esc(r.label)+'</div>'+
+      '<div style="font-weight:850;font-size:17px;margin-top:3px">'+esc(r.m.name)+' <span class="muted small">• '+inr(r.m.fees)+' • expiry '+fmtDate(r.m.expiry)+'</span></div>'+
+      '<div class="msgprev">'+esc(msg)+'</div>'+
+      '<div class="row"><a class="btn wa grow" target="_blank" rel="noopener" href="'+waLink(r.m.phone,msg)+'">'+ICON_WA+'WhatsApp par bhejo</a>'+
+      '<a class="btn" href="tel:+91'+esc(r.m.phone)+'">'+ICON_PHONE+'Call</a>'+
+      (sent?'<span class="btn ghost" style="color:var(--green);border-color:rgba(45,212,191,.55)">Bhej diya ✓ '+esc(fmtDate(sent))+'</span>'
+           :'<button class="btn" type="button" data-sent="'+esc(key)+'">Bheja, mark karo</button>')+
+      '</div></div>';
+  }).join(""):'<div class="empty"><div class="big">Aaj koi reminder nahi</div>Kisi member ki expiry aaj se 3 din pehle, aaj, ya 3 din baad wali nahi hai.</div>';
+
+  var up=state.members.filter(function(m){var d=diffDays(m.expiry);return d>0&&d<=7})
+    .sort(function(a,b){return a.expiry<b.expiry?-1:1});
+  $("upcomingList").innerHTML=up.length?up.map(function(m){return memberCard(m,true)}).join("")
+    :'<p class="muted small" style="margin-top:10px">Agle 7 din me kisi ki expiry nahi hai.</p>';
+}
+function renderReport(){
+  var c=calc(),plans={};
+  state.members.forEach(function(m){plans[m.planMonths]=(plans[m.planMonths]||0)+1});
+  var rows=[
+    ["Aaj ka collection",inr(c.todayColl)],
+    ["Is mahine ka collection",inr(c.monthColl)],
+    ["Total baaki fees",inr(c.baaki)],
+    ["Total members",c.total],
+    ["Active",c.active],
+    ["Expiry nazdeek (3 din)",c.near],
+    ["Expired",c.expired]
+  ];
+  Object.keys(plans).sort(function(a,b){return a-b}).forEach(function(k){
+    rows.push(["Plan: "+(k==="1"?"1 mahina":k+" mahine"),plans[k]+" members"]);});
+  $("reportBody").innerHTML="<table>"+rows.map(function(r){return "<tr><td>"+esc(r[0])+"</td><td><b>"+esc(r[1])+"</b></td></tr>"}).join("")+"</table>";
+  var owner=cleanPhone(state.settings.owner);
+  $("reportWaBtn").href=owner?waLink(owner,reportText()):"https://wa.me/?text="+encodeURIComponent(reportText());
+  var pays=state.payments.slice().sort(function(a,b){return a.date<b.date?1:-1}).slice(0,15);
+  $("paymentList").innerHTML=pays.length?"<table>"+pays.map(function(p){
+    return "<tr><td><b>"+esc(p.name)+"</b><br><span class='tiny'>"+fmtDate(p.date)+" • "+esc(p.mode)+(p.note?" • "+esc(p.note):"")+"</span></td><td><b>"+inr(p.amount)+"</b></td></tr>"}).join("")+"</table>"
+    :'<p class="muted small" style="margin-top:10px">Abhi koi payment record nahi hai.</p>';
+}
+function posterLink(){
+  var s=state.settings;
+  if(s.formLink)return s.formLink;
+  var owner=cleanPhone(s.owner);
+  return "https://wa.me/91"+owner+"?text="+encodeURIComponent("Namaste, mujhe "+(s.gym||"gym")+" join karna hai. Details bata dijiye.");
+}
+function renderPoster(){
+  $("posterGym").textContent=state.settings.gym||"Gym";
+  var link=posterLink();$("posterLink").textContent=state.settings.formLink?link:"WhatsApp: +91 "+cleanPhone(state.settings.owner);
+  var cv=$("qrCanvas"),ok=false;
+  try{
+    var qr=qrcode(0,"M");qr.addData(link);qr.make();
+    var n=qr.getModuleCount(),size=560,quiet=4,cell=size/(n+quiet*2);
+    var ctx=cv.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,size,size);ctx.fillStyle="#111111";
+    for(var r=0;r<n;r++)for(var col=0;col<n;col++)if(qr.isDark(r,col))
+      ctx.fillRect(Math.floor((col+quiet)*cell),Math.floor((r+quiet)*cell),Math.ceil(cell),Math.ceil(cell));
+    ok=true;
+  }catch(e){ok=false}
+  cv.style.display=ok?"":"none";$("qrFallback").hidden=ok;
+}
+
+/* ---------- views ---------- */
+function showView(v){
+  currentView=v;
+  ["home","members","reminders","report","demo","more"].forEach(function(x){
+    $("view-"+x).classList.toggle("on",x===v);});
+  var btns=$("bottomNav").querySelectorAll("button");
+  btns.forEach(function(b){b.classList.toggle("on",b.getAttribute("data-view")===v)});
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("bottomNav").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-view]");if(b)showView(b.getAttribute("data-view"));});
+
+/* ---------- overlays / confirm ---------- */
+function openOv(id){$(id).classList.add("on")}
+function closeOv(id){$(id).classList.remove("on")}
+document.addEventListener("click",function(e){
+  var c=e.target.closest("[data-close]");if(c)closeOv(c.getAttribute("data-close"));
+  if(e.target.classList&&e.target.classList.contains("overlay"))e.target.classList.remove("on");
+});
+function askConfirm(title,text,cb){$("confirmTitle").textContent=title;$("confirmText").textContent=text;confirmCb=cb;openOv("confirmOverlay")}
+$("confirmYes").addEventListener("click",function(){closeOv("confirmOverlay");if(confirmCb)confirmCb();confirmCb=null});
+
+/* ---------- member form ---------- */
+function planMonthsVal(){var v=$("mPlan").value;return v==="custom"?Math.max(1,parseInt($("mCustomMonths").value,10)||1):parseInt(v,10)}
+function syncExpiry(){var st=$("mStart").value;if(st)$("mExpiry").value=addMonths(st,planMonthsVal())}
+$("mPlan").addEventListener("change",function(){$("customMonthsWrap").hidden=$("mPlan").value!=="custom";syncExpiry()});
+$("mCustomMonths").addEventListener("input",syncExpiry);
+$("mStart").addEventListener("change",syncExpiry);
+function openMemberForm(m){
+  $("memberErr").textContent="";$("welcomeBox").className="result";$("welcomeBox").innerHTML="";
+  if(m){
+    $("memberFormTitle").textContent="Member edit karo";$("memberSaveBtn").textContent="Changes save karo";
+    $("mId").value=m.id;$("mName").value=m.name;$("mPhone").value=m.phone;
+    if([1,3,6,12].indexOf(m.planMonths)>=0){$("mPlan").value=String(m.planMonths);$("customMonthsWrap").hidden=true}
+    else{$("mPlan").value="custom";$("mCustomMonths").value=m.planMonths;$("customMonthsWrap").hidden=false}
+    $("mStart").value=m.start;$("mFees").value=m.fees;$("mExpiry").value=m.expiry;
+    $("feesPaidWrap").hidden=true;
+  }else{
+    $("memberFormTitle").textContent="Naya member — QR form";$("memberSaveBtn").textContent="Member save karo";
+    $("memberForm").reset();$("mId").value="";$("mPlan").value="1";$("customMonthsWrap").hidden=true;
+    $("mStart").value=todayIso();$("mFees").value=1500;$("feesPaidWrap").hidden=false;syncExpiry();
+  }
+  openOv("memberOverlay");
+  setTimeout(function(){$("mName").focus()},60);
+}
+$("addMemberBtn1").addEventListener("click",function(){openMemberForm(null)});
+$("addMemberBtn2").addEventListener("click",function(){openMemberForm(null)});
+$("memberForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var name=$("mName").value.trim(),phone=cleanPhone($("mPhone").value);
+  var fees=parseInt($("mFees").value,10),err=$("memberErr");
+  if(name.length<2){err.textContent="Member ka naam likho.";return}
+  if(!validPhone(phone)){err.textContent="WhatsApp number sahi 10-digit ka daalo (6-9 se shuru).";return}
+  if(isNaN(fees)||fees<0){err.textContent="Fees ₹ me likho.";return}
+  if(!$("mStart").value||!$("mExpiry").value){err.textContent="Start aur expiry date chuno.";return}
+  err.textContent="";
+  var id=$("mId").value,m;
+  if(id){
+    m=state.members.find(function(x){return x.id===id});
+    Object.assign(m,{name:name,phone:phone,planMonths:planMonthsVal(),start:$("mStart").value,fees:fees,expiry:$("mExpiry").value});
+    save();render();closeOv("memberOverlay");toast(name+" ki details update ho gayi");
+  }else{
+    m={id:uid(),name:name,phone:phone,planMonths:planMonthsVal(),start:$("mStart").value,fees:fees,expiry:$("mExpiry").value,due:$("mFeesPaid").value==="due"};
+    state.members.push(m);
+    if(!m.due)state.payments.push({id:uid(),memberId:m.id,name:m.name,amount:fees,mode:$("mFeesPaid").value==="upi"?"UPI":"Cash",date:todayIso(),note:"Naya member"});
+    save();render();
+    var wb=$("welcomeBox");wb.className="result show";
+    wb.innerHTML="<b>"+esc(name)+" add ho gaya.</b> Expiry: "+fmtDate(m.expiry)+".<div class='row' style='margin-top:12px'>"+
+      "<a class='btn wa grow' target='_blank' rel='noopener' href='"+waLink(m.phone,welcomeMsg(m))+"'>"+ICON_WA+"Welcome WhatsApp bhejo</a>"+
+      "<button class='btn grow' type='button' id='welcomeDone'>Ho gaya, band karo</button></div>";
+    $("welcomeDone").addEventListener("click",function(){closeOv("memberOverlay")});
+    setTimeout(function(){wb.scrollIntoView({behavior:"smooth",block:"center"})},80);
+    toast(name+" member list me add ho gaya");
+  }
+});
+
+/* ---------- renew ---------- */
+function renewMember(m,amount,mode,date){
+  var base=diffDays(m.expiry)>0?m.expiry:todayIso();
+  m.expiry=addMonths(base,m.planMonths);m.due=false;
+  state.payments.push({id:uid(),memberId:m.id,name:m.name,amount:amount,mode:mode,date:date||todayIso(),note:"Renew"});
+  save();render();
+  return m.expiry;
+}
+function openRenew(m){
+  $("rId").value=m.id;$("rAmount").value=m.fees;$("rMode").value="Cash";$("rDate").value=todayIso();
+  $("renewTitle").textContent="Paid / Renew — "+m.name;
+  var base=diffDays(m.expiry)>0?m.expiry:todayIso();
+  $("renewSub").textContent="Abhi expiry "+fmtDate(m.expiry)+" hai ("+planLabel(m)+" plan). Payment record hote hi nayi expiry "+fmtDate(addMonths(base,m.planMonths))+" ho jayegi"+(diffDays(m.expiry)>0?" (purani expiry se aage).":" (aaj se aage, kyunki plan khatam ho chuka hai).");
+  openOv("renewOverlay");
+}
+$("renewForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var m=state.members.find(function(x){return x.id===$("rId").value});if(!m)return;
+  var amt=parseInt($("rAmount").value,10);
+  if(isNaN(amt)||amt<0){toast("Amount sahi likho");return}
+  var exp=renewMember(m,amt,$("rMode").value,$("rDate").value||todayIso());
+  closeOv("renewOverlay");
+  toast(m.name+" ka plan renew ho gaya — nayi expiry "+fmtDate(exp));
+});
+
+/* member actions (delegated) */
+document.addEventListener("click",function(e){
+  var r=e.target.closest("[data-renew]"),ed=e.target.closest("[data-edit]"),del=e.target.closest("[data-del]"),sent=e.target.closest("[data-sent]");
+  if(r){var m1=state.members.find(function(x){return x.id===r.getAttribute("data-renew")});if(m1)openRenew(m1)}
+  if(ed){var m2=state.members.find(function(x){return x.id===ed.getAttribute("data-edit")});if(m2)openMemberForm(m2)}
+  if(del){var m3=state.members.find(function(x){return x.id===del.getAttribute("data-del")});
+    if(m3)askConfirm(m3.name+" ko delete karein?","Member list se hat jayega. Uske purane payments report me rahenge.",function(){
+      state.members=state.members.filter(function(x){return x.id!==m3.id});save();render();toast(m3.name+" delete ho gaya");});}
+  if(sent){state.remindersSent[sent.getAttribute("data-sent")]=todayIso();save();render();toast("Reminder bheja mark ho gaya");}
+});
+$("searchInput").addEventListener("input",renderMembers);
+$("filterBar").addEventListener("click",function(e){
+  var b=e.target.closest("[data-filter]");if(!b)return;filter=b.getAttribute("data-filter");
+  $("filterBar").querySelectorAll(".fbtn").forEach(function(x){x.classList.toggle("on",x===b)});
+  renderMembers();
+});
+
+/* ---------- quick command ---------- */
+function cmdShow(html,isErr){var r=$("cmdResult");r.className="result show"+(isErr?" err":"");r.innerHTML=html}
+$("cmdForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var raw=$("cmdInput").value.trim(),low=raw.toLowerCase();
+  if(!raw)return;
+  if(low==="report"||low==="hisaab"){
+    showView("report");toast("Report khul gayi — live hisaab");
+    return;
+  }
+  var match=low.match(/^paid\s+(.+?)(?:\s+(\d+))?(?:\s+(cash|upi))?$/);
+  if(match){
+    var nameQ=match[1].trim(),amount=match[2]?parseInt(match[2],10):null,mode=match[3]==="upi"?"UPI":"Cash";
+    var hits=state.members.filter(function(m){return m.name.toLowerCase().indexOf(nameQ)>=0});
+    var exact=hits.filter(function(m){return firstName(m.name).toLowerCase()===nameQ||m.name.toLowerCase()===nameQ});
+    if(exact.length===1)hits=exact;
+    if(hits.length===0){cmdShow("<b>“"+esc(nameQ)+"” naam ka member nahi mila.</b> Naam check karo ya pehle member add karo.",true);return}
+    if(hits.length>1){
+      cmdShow("<b>"+hits.length+" member mile — kaun wala?</b><div class='row' style='margin-top:11px'>"+
+        hits.map(function(m){return "<button class='btn sm' type='button' data-cmdpick='"+m.id+"' data-amt='"+(amount==null?"":amount)+"' data-mode='"+mode+"'>"+esc(m.name)+" ("+esc(m.phone.slice(-4))+")</button>"}).join("")+"</div>");
+      return;
+    }
+    var m=hits[0],amt=amount==null?m.fees:amount;
+    var exp=renewMember(m,amt,mode,todayIso());
+    cmdShow("<b>"+esc(m.name)+" ka plan renew ho gaya.</b> "+inr(amt)+" ("+mode+") record ho gaya, status Paid. Nayi expiry: <b>"+fmtDate(exp)+"</b>.");
+    $("cmdInput").value="";toast(m.name+" renew ho gaya");
+    return;
+  }
+  cmdShow("Samajh nahi aaya. Aise likho: <b>paid Rahul</b>, <b>paid Rahul 1500</b>, ya <b>report</b>.",true);
+});
+document.addEventListener("click",function(e){
+  var p=e.target.closest("[data-cmdpick]");if(!p)return;
+  var m=state.members.find(function(x){return x.id===p.getAttribute("data-cmdpick")});if(!m)return;
+  var amt=p.getAttribute("data-amt")?parseInt(p.getAttribute("data-amt"),10):m.fees;
+  var exp=renewMember(m,amt,p.getAttribute("data-mode")||"Cash",todayIso());
+  cmdShow("<b>"+esc(m.name)+" ka plan renew ho gaya.</b> "+inr(amt)+" record ho gaya, status Paid. Nayi expiry: <b>"+fmtDate(exp)+"</b>.");
+  $("cmdInput").value="";
+});
+document.querySelectorAll("[data-cmd]").forEach(function(ch){
+  ch.addEventListener("click",function(){$("cmdInput").value=ch.getAttribute("data-cmd");$("cmdInput").focus()});
+});
+
+/* ---------- report copy ---------- */
+function copyText(txt,okMsg){
+  function done(){toast(okMsg)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done,function(){fallback()})}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+    document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){toast("Copy nahi hua — text select karke copy karo")}ta.remove()}
+}
+$("reportCopyBtn").addEventListener("click",function(){copyText(reportText(),"Report copy ho gayi")});
+$("posterCopyBtn").addEventListener("click",function(){copyText(posterLink(),"Link copy ho gaya")});
+$("posterDownloadBtn").addEventListener("click",function(){
+  var cv=document.createElement("canvas");cv.width=900;cv.height=1180;var x=cv.getContext("2d");
+  x.fillStyle="#ffffff";x.fillRect(0,0,900,1180);
+  x.fillStyle="#00bfff";x.fillRect(0,0,900,26);
+  x.fillStyle="#111111";x.textAlign="center";
+  x.font="900 62px system-ui,sans-serif";
+  var gym=state.settings.gym||"Gym";
+  x.fillText(gym,450,140,820);
+  x.font="700 38px system-ui,sans-serif";x.fillStyle="#444444";
+  x.fillText("Scan karke join karo",450,205);
+  x.drawImage($("qrCanvas"),150,250,600,600);
+  x.font="600 27px system-ui,sans-serif";x.fillStyle="#333333";
+  x.fillText("Fees reminder WhatsApp par milega",450,940);
+  x.font="500 21px system-ui,sans-serif";x.fillStyle="#777777";
+  x.fillText(state.settings.formLink?posterLink():"WhatsApp: +91 "+cleanPhone(state.settings.owner),450,1000,820);
+  var a=document.createElement("a");a.download="gym-qr-poster.png";a.href=cv.toDataURL("image/png");a.click();
+  toast("Poster download ho gaya");
+});
+
+/* ---------- demo data ---------- */
+function demoData(){
+  var t=todayIso();
+  function mk(name,phone,plan,startOff,expOff,fees,due){
+    return{id:uid()+name, name:name,phone:phone,planMonths:plan,start:addDays(t,startOff),expiry:addDays(t,expOff),fees:fees,due:!!due};}
+  var members=[
+    mk("Rahul Sharma","9876543210",1,-27,3,1500),
+    mk("Priya Verma","9812345678",3,-90,0,4000),
+    mk("Amit Kumar","9988776655",1,-33,-3,1500),
+    mk("Sneha Patil","9765432109",6,-160,20,7500),
+    mk("Vikram Singh","9654321098",1,-40,-10,1500),
+    mk("Rohit Yadav","9543210987",1,-28,2,1500),
+    mk("Karan Mehta","9432109876",12,-300,65,14000),
+    mk("Anjali Gupta","9321098765",1,-5,25,1500,true)
+  ];
+  var payments=[
+    {id:uid()+"p1",memberId:members[7].id,name:"Anjali Gupta",amount:0,mode:"Cash",date:t,note:""},
+    {id:uid()+"p2",memberId:members[3].id,name:"Sneha Patil",amount:7500,mode:"UPI",date:addDays(t,-2),note:"Renew"},
+    {id:uid()+"p3",memberId:members[0].id,name:"Rahul Sharma",amount:1500,mode:"Cash",date:addDays(t,-6),note:"Renew"},
+    {id:uid()+"p4",memberId:members[5].id,name:"Rohit Yadav",amount:1500,mode:"UPI",date:addDays(t,-9),note:"Renew"},
+    {id:uid()+"p5",memberId:members[6].id,name:"Karan Mehta",amount:14000,mode:"UPI",date:addDays(t,-14),note:"Naya member"}
+  ].filter(function(p){return p.amount>0});
+  /* aaj ka ek payment bhi dikhe */
+  payments.push({id:uid()+"p6",memberId:members[5].id,name:"Rohit Yadav",amount:1500,mode:"Cash",date:t,note:"Renew"});
+  return{members:members,payments:payments};
+}
+function loadDemo(keepSettings){
+  var d=demoData();
+  if(!keepSettings||!state.settings.gym){
+    state.settings={gym:"PowerFit Gym",owner:"9876543210",upi:"powerfit@okhdfcbank",pin:"1234",formLink:""};
+  }
+  state.members=d.members;state.payments=d.payments;state.remindersSent={};
+  save();unlocked=true;enterApp();showView("home");
+  toast("Demo data load ho gaya — Reminders tab me 3 reminders ready hain");
+}
+function askLoadDemo(){
+  if(state.members.length)askConfirm("Demo data load karein?","Abhi ke "+state.members.length+" members demo members se badal jayenge. Pehle backup download kar lo agar data chahiye.",function(){loadDemo(true)});
+  else loadDemo(true);
+}
+$("demoLoadBtn").addEventListener("click",askLoadDemo);
+$("demoLoadBtn2").addEventListener("click",askLoadDemo);
+$("demoGoReminders").addEventListener("click",function(){
+  if(!state.members.length){loadDemo(true)}showView("reminders");});
+
+/* ---------- calculator ---------- */
+function calcLoss(){
+  var m=+$("calcMembers").value,f=+$("calcFees").value,p=+$("calcPct").value;
+  $("calcMembersVal").textContent=m;$("calcFeesVal").textContent=f.toLocaleString("en-IN");$("calcPctVal").textContent=p+"%";
+  var bhoole=Math.round(m*p/100),loss=bhoole*f;
+  $("calcLine").textContent=m+" members × "+inr(f)+" fees. Har mahine sirf "+bhoole+" member ("+p+"%) renew bhool gaye to:";
+  $("calcLoss").textContent=inr(loss);
+  $("calcYear").textContent=inr(loss*12);
+}
+["calcMembers","calcFees","calcPct"].forEach(function(id){$(id).addEventListener("input",calcLoss)});
+
+/* ---------- settings / backup ---------- */
+$("settingsForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var owner=cleanPhone($("setOwner").value);
+  if(!$("setGym").value.trim()){toast("Gym ka naam likho");return}
+  if(!validPhone(owner)){toast("Owner ka number sahi 10-digit ka daalo");return}
+  state.settings.gym=$("setGym").value.trim();state.settings.owner=owner;
+  state.settings.upi=$("setUpi").value.trim();state.settings.formLink=$("setFormLink").value.trim();
+  save();render();toast("Settings save ho gayi");
+});
+$("pinForm").addEventListener("submit",function(e){
+  e.preventDefault();var p=$("newPin").value.trim();
+  if(!/^\d{4}$/.test(p)){toast("PIN sirf 4 digit ka hona chahiye");return}
+  state.settings.pin=p;$("newPin").value="";save();toast("Naya PIN set ho gaya");
+});
+$("exportBtn").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="gym-backup-"+todayIso()+".json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  toast("Backup download ho gaya");
+});
+$("importFile").addEventListener("change",function(e){
+  var f=e.target.files[0];if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){try{var d=JSON.parse(rd.result);
+    if(!d.settings||!Array.isArray(d.members))throw new Error("bad");
+    state=d;state.payments=state.payments||[];state.remindersSent=state.remindersSent||{};
+    save();render();toast("Backup wapas aa gaya — "+state.members.length+" members");
+  }catch(err){toast("Ye backup file sahi nahi hai")}};
+  rd.readAsText(f);e.target.value="";
+});
+$("clearBtn").addEventListener("click",function(){
+  askConfirm("Saara data saaf karein?","Members, payments, settings — sab hat jayega aur setup dobara aayega. Ye wapas nahi aayega.",function(){
+    state={settings:{gym:"",owner:"",upi:"",pin:"",formLink:""},members:[],payments:[],remindersSent:{}};
+    save();unlocked=false;boot();toast("Data saaf ho gaya");});
+});
+
+/* ---------- setup / lock ---------- */
+$("setupForm").addEventListener("submit",function(e){
+  e.preventDefault();var err=$("setupErr");
+  var gym=$("sGym").value.trim(),owner=cleanPhone($("sOwner").value),pin=$("sPin").value.trim();
+  if(gym.length<2){err.textContent="Gym ka naam likho.";return}
+  if(!validPhone(owner)){err.textContent="Owner ka WhatsApp number sahi 10-digit ka daalo.";return}
+  if(!/^\d{4}$/.test(pin)){err.textContent="PIN sirf 4 digit ka rakho.";return}
+  err.textContent="";
+  state.settings={gym:gym,owner:owner,upi:$("sUpi").value.trim(),pin:pin,formLink:""};
+  save();unlocked=true;enterApp();showView("home");
+  toast("Setup ho gaya — pehla member add karo");
+  setTimeout(function(){openMemberForm(null)},450);
+});
+$("setupDemoBtn").addEventListener("click",function(){loadDemo(false)});
+$("lockDemoBtn").addEventListener("click",function(){unlocked=true;enterApp();showView("demo");toast("Demo mode — bina PIN khul gaya")});
+$("pinResetBtn").addEventListener("click",function(){
+  askConfirm("PIN reset karein?","Sirf PIN hatega, members aur hisaab safe rahega. App khul jayega, phir Settings se naya PIN set kar lena.",function(){
+    state.settings.pin="";save();unlocked=true;enterApp();showView("more");toast("PIN reset ho gaya — naya PIN set kar lo");});
+});
+$("lockNowBtn").addEventListener("click",function(){
+  if(state.settings.pin){unlocked=false;boot()}else toast("PIN set nahi hai — Settings se PIN set karo");});
+
+var pad=$("pinPad");
+[1,2,3,4,5,6,7,8,9,"",0,"⌫"].forEach(function(k){
+  var b=document.createElement("button");b.type="button";b.textContent=k;
+  if(k===""){b.style.visibility="hidden";b.tabIndex=-1}
+  b.setAttribute("aria-label",k==="⌫"?"Ek digit mitao":"PIN digit "+k);
+  b.addEventListener("click",function(){
+    if(k==="⌫")pinEntry=pinEntry.slice(0,-1);
+    else if(pinEntry.length<4)pinEntry+=String(k);
+    drawDots();
+    if(pinEntry.length===4){
+      if(pinEntry===state.settings.pin){pinEntry="";$("lockErr").textContent="";unlocked=true;enterApp()}
+      else{$("lockErr").textContent="Galat PIN hai, dobara try karo.";pinEntry="";setTimeout(drawDots,350)}
+    }
+  });
+  pad.appendChild(b);
+});
+function drawDots(){
+  var dots=$("pinDots").children;
+  for(var i=0;i<4;i++)dots[i].className=i<pinEntry.length?"fill":"";
+}
+function enterApp(){
+  $("setupWrap").classList.remove("on");$("lockWrap").classList.remove("on");
+  $("appWrap").hidden=false;$("bottomNav").hidden=false;
+  render();
+}
+function boot(){
+  load();calcLoss();
+  if(!state.settings.gym){
+    $("setupWrap").classList.add("on");$("lockWrap").classList.remove("on");
+    $("appWrap").hidden=true;$("bottomNav").hidden=true;return;
+  }
+  if(state.settings.pin&&!unlocked){
+    $("lockGym").textContent=state.settings.gym;
+    $("lockWrap").classList.add("on");$("setupWrap").classList.remove("on");
+    $("appWrap").hidden=true;$("bottomNav").hidden=true;pinEntry="";drawDots();return;
+  }
+  enterApp();
+}
+boot();
+})();
+</script>
+</body>
+</html>
